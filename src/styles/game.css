@@ -357,7 +357,6 @@ header p
 	width: 100%;
 	margin: 6px 0;
 }
-/* A small corner box that covers little of the game: four lines of messages, and see-through until you use it. */
 #chat
 {
 	position: fixed;
@@ -368,26 +367,23 @@ header p
 	background: var(--card);
 	border: 2px solid #1d3324;
 	border-radius: 12px;
-	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-	font-size: 13px;
-	line-height: 1.3;
-	opacity: 0.9;
+	box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+	font-size: 12px;
 	transition: opacity 0.2s;
 }
-#chat:hover,
-#chat:focus-within,
-#chat.unread
+#chat:not(:hover):not(:focus-within)
 {
-	opacity: 1;
+	opacity: 0.93;
 }
 #chat .chead
 {
 	display: flex;
 	align-items: center;
-	gap: 6px;
+	gap: 4px;
 	padding: 2px 8px;
 	background: #cfe6b8;
 	border-radius: 10px 10px 0 0;
+	font-size: 12px;
 }
 #chat .chead span
 {
@@ -399,30 +395,31 @@ header p
 	border: 0;
 	background: none;
 	font: inherit;
-	font-size: 20px;
+	font-size: 16px;
 	line-height: 1;
 	cursor: pointer;
 	color: var(--ink);
-	min-width: 32px;
-	min-height: 28px;
+	min-width: 28px;
+	min-height: 24px;
 }
 #clog
 {
-	max-height: calc(4 * 1.3em + 8px);
+	max-height: 84px;
 	overflow-y: auto;
-	padding: 4px 8px;
+	padding: 3px 8px;
 	display: flex;
 	flex-direction: column;
-	gap: 3px;
+	gap: 1px;
 }
 #clog p
 {
 	margin: 0;
 	overflow-wrap: anywhere;
+	line-height: 1.3;
 }
 #clog b
 {
-	margin-right: 4px;
+	margin-right: 3px;
 }
 #clog .sys
 {
@@ -433,25 +430,34 @@ header p
 {
 	display: flex;
 	gap: 4px;
-	padding: 4px 6px 6px;
-}
-#cform .btn
-{
-	min-height: 28px;
-	padding: 3px 10px;
-	font-size: 13px;
+	padding: 3px 6px 5px;
 }
 #chatin
 {
 	flex: 1;
 	min-width: 0;
 	font: inherit;
+	font-size: 12px;
 	padding: 3px 6px;
 	border-radius: 8px;
 	border: 2px solid var(--soft);
 	background: #fff;
 	color: #1d3324;
 	min-height: 28px;
+}
+#cform .btn
+{
+	font-size: 12px;
+	padding: 3px 10px;
+	min-height: 28px;
+}
+#chat.dock
+{
+	position: static;
+	width: auto;
+	margin: 6px 0 10px;
+	opacity: 1 !important;
+	text-align: left;
 }
 #chat.min #clog,
 #chat.min #cform
@@ -549,6 +555,25 @@ header p
 	width: 8.5em;
 	padding: 6px 10px;
 	color: #667;
+}
+.colsel
+{
+	appearance: none;
+	-webkit-appearance: none;
+	width: 30px;
+	height: 30px;
+	border-radius: 50%;
+	border: 3px solid #1d3324;
+	background: var(--c);
+	color: transparent;
+	cursor: pointer;
+	flex: none;
+	font-size: 14px;
+}
+.colsel option
+{
+	color: #1d3324;
+	background: #fff;
 }
 .perks
 {

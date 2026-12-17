@@ -115,6 +115,53 @@ export function initFrogs()
 			[0, 3],
 		],
 		TICK = 1100;
+	const COLORS = [
+		["Green", "#57c84d", "#25602a", "#c9f0a8"],
+		["Orange", "#f28a36", "#8a3f12", "#ffd9a8"],
+		["Purple", "#b06ad9", "#55246f", "#ecd5f8"],
+		["Yellow", "#f0cb2a", "#7d6300", "#fff4b8"],
+		["Red", "#e04848", "#7a1717", "#ffc9c9"],
+		["Blue", "#4a8fe0", "#163f75", "#cfe3ff"],
+		["Pink", "#f27cb8", "#86214f", "#ffd6ea"],
+		["Teal", "#2bb5a5", "#0d5a52", "#c4f2ec"],
+		["Brown", "#a8703f", "#4f2f13", "#ecd2b5"],
+		["Black", "#3b3f45", "#111317", "#9aa0a8"],
+		["White", "#f4f4f0", "#8a8a80", "#ffffff"],
+		["Lime", "#a6e22e", "#4d6e0b", "#ecffc4"],
+		["Sky", "#7fd3f5", "#1f6a8a", "#e0f6ff"],
+		["Gold", "#d9a520", "#6e4f00", "#fbe7ae"],
+		["Gray", "#9aa3ab", "#4a5258", "#e2e6e9"],
+		["Crimson", "#b0123b", "#5a0019", "#f3b7c6"],
+	];
+	function ensureSlot(i)
+	{
+		while (SLOTS.length <= i)
+		{
+			const n = SLOTS.length;
+			SLOTS.push(
+				{
+					name: "Frog " + (n + 1),
+					body: COLORS[n % 16][1],
+					dark: COLORS[n % 16][2],
+					belly: COLORS[n % 16][3],
+					keys: {},
+					hint: "",
+				},
+			);
+		}
+	}
+	function spawnAt(i, vs)
+	{
+		if (i < 4) return (vs ? VSTART : START)[i];
+		const k = i - 4;
+		if (vs)
+		{
+			const r = 6 + Math.floor(k / 8) * 3,
+				a = (k * Math.PI) / 4 + (Math.floor(k / 8) * Math.PI) / 8;
+			return [Math.round(Math.cos(a) * r), Math.round(Math.sin(a) * r)];
+		}
+		return [(k % 6) - 3, 3 + Math.floor(k / 6)];
+	}
 	const SPECIES =
 	{
 		common:
@@ -127,7 +174,7 @@ export function initFrogs()
 		rain:
 		{
 			name: "Desert rain frog",
-			cost: 1200,
+			cost: 5000,
 			p:
 			{
 				dry: 0.3,
@@ -138,7 +185,7 @@ export function initFrogs()
 		leopard:
 		{
 			name: "Leopard frog",
-			cost: 1500,
+			cost: 6000,
 			p:
 			{
 				hop: 3,
@@ -148,7 +195,7 @@ export function initFrogs()
 		tree:
 		{
 			name: "Tree frog",
-			cost: 2000,
+			cost: 8000,
 			p:
 			{
 				rocky: true,
@@ -160,7 +207,7 @@ export function initFrogs()
 		horned:
 		{
 			name: "Horned frog",
-			cost: 2200,
+			cost: 9000,
 			p:
 			{
 				gulp: 2,
@@ -170,7 +217,7 @@ export function initFrogs()
 		wood:
 		{
 			name: "Wood frog",
-			cost: 2500,
+			cost: 10000,
 			p:
 			{
 				dry: 0.5,
@@ -180,7 +227,7 @@ export function initFrogs()
 		chorus:
 		{
 			name: "Chorus frog",
-			cost: 2800,
+			cost: 11000,
 			p:
 			{
 				chorus: true,
@@ -190,7 +237,7 @@ export function initFrogs()
 		dart:
 		{
 			name: "Poison dart frog",
-			cost: 3000,
+			cost: 12000,
 			p:
 			{
 				dmg: 2,
@@ -200,7 +247,7 @@ export function initFrogs()
 		cricket:
 		{
 			name: "Cricket frog",
-			cost: 3200,
+			cost: 13000,
 			p:
 			{
 				hop: 5,
@@ -211,7 +258,7 @@ export function initFrogs()
 		mantella:
 		{
 			name: "Golden mantella",
-			cost: 3300,
+			cost: 13000,
 			p:
 			{
 				dmg: 2,
@@ -222,7 +269,7 @@ export function initFrogs()
 		glass:
 		{
 			name: "Glass frog",
-			cost: 3500,
+			cost: 14000,
 			p:
 			{
 				glass: true,
@@ -232,7 +279,7 @@ export function initFrogs()
 		flying:
 		{
 			name: "Flying frog",
-			cost: 4000,
+			cost: 16000,
 			p:
 			{
 				hop: 4,
@@ -241,10 +288,164 @@ export function initFrogs()
 			},
 			desc: "Webbed wings: glides 4 tiles per hop, perches in trees and never slides on ice.",
 		},
+		tomato:
+		{
+			name: "Tomato frog",
+			cost: 10500,
+			p:
+			{
+				hpm: 4,
+				tr: 4,
+			},
+			desc: "Puffs up when grabbed: 4 hearts instead of 3, but its tongue only reaches 4.",
+		},
+		cane:
+		{
+			name: "Cane toad",
+			cost: 18500,
+			p:
+			{
+				hpm: 5,
+				dry: 0.7,
+			},
+			desc: "Big and tough: 5 hearts, and its thick skin dries out more slowly.",
+		},
+		rocket:
+		{
+			name: "Rocket frog",
+			cost: 15500,
+			p:
+			{
+				quick: true,
+			},
+			desc: "Super speedy: can move twice as often as other frogs.",
+		},
+		burrow:
+		{
+			name: "Burrowing frog",
+			cost: 13500,
+			p:
+			{
+				wide: true,
+			},
+			desc: "Digs in wherever it lands, grabbing the empty tiles right next to it too.",
+		},
+		paradox:
+		{
+			name: "Paradox frog",
+			cost: 11500,
+			p:
+			{
+				stunL: true,
+			},
+			desc: "Its licks leave predators dizzy, stunned for twice as long.",
+		},
+		mossy:
+		{
+			name: "Mossy frog",
+			cost: 12500,
+			p:
+			{
+				healer: true,
+			},
+			desc: "Licking a friend also gives them back a heart.",
+		},
+		pacman:
+		{
+			name: "Pacman frog",
+			cost: 9500,
+			p:
+			{
+				eatM: 0.5,
+			},
+			desc: "Eats one huge meal and is set: food drops half as fast.",
+		},
+		redeye:
+		{
+			name: "Red-eyed tree frog",
+			cost: 14500,
+			p:
+			{
+				dodge: 0.35,
+				climb: true,
+			},
+			desc: "Flashes its red eyes to startle predators: dodges about 1 in 3 bites. Can sit in trees.",
+		},
+		holder:
+		{
+			name: "Water-holding frog",
+			cost: 7000,
+			p:
+			{
+				soak: true,
+			},
+			desc: "Soaks up water from marsh and reeds, which fill it up instead of drying it out.",
+		},
+		turtle:
+		{
+			name: "Turtle frog",
+			cost: 8500,
+			p:
+			{
+				safe: 5,
+			},
+			desc: "Pulls in like a turtle: after a bite it stays safe for 5 ticks instead of 2.",
+		},
+		straw:
+		{
+			name: "Strawberry poison frog",
+			cost: 15000,
+			p:
+			{
+				thorn: true,
+			},
+			desc: "Poison skin: any predator that bites it takes 1 damage back.",
+		},
+		fruit:
+		{
+			name: "Fruit-eating frog",
+			cost: 9000,
+			p:
+			{
+				herb: true,
+			},
+			desc: "Loves plants: berries and pond cress give it double food and water.",
+		},
+		night:
+		{
+			name: "Indian night frog",
+			cost: 12000,
+			p:
+			{
+				nightHop: true,
+			},
+			desc: "Wakes up at night: hops 3 tiles after dark.",
+		},
+		pumpkin:
+		{
+			name: "Pumpkin toadlet",
+			cost: 13000,
+			p:
+			{
+				magnet: true,
+				tr: 4,
+			},
+			desc: "Tiny and glowing: flies within 2 tiles are drawn right to it, but its tongue only reaches 4.",
+		},
+		purple:
+		{
+			name: "Purple frog",
+			cost: 11000,
+			p:
+			{
+				safeHome: true,
+			},
+			desc: "Burrows into home ground: predators cannot bite it while it stands on your land (Co-op).",
+		},
 		hairy:
 		{
 			name: "Hairy frog",
-			cost: 4200,
+			cost: 17000,
 			p:
 			{
 				dmg: 3,
@@ -256,7 +457,7 @@ export function initFrogs()
 		goliath:
 		{
 			name: "Goliath frog",
-			cost: 5000,
+			cost: 20000,
 			p:
 			{
 				hop: 3,
@@ -285,7 +486,7 @@ export function initFrogs()
 		bull:
 		{
 			name: "Bullfrog",
-			cost: 4500,
+			cost: 18000,
 			secret: true,
 			p:
 			{
@@ -320,10 +521,15 @@ export function initFrogs()
 	let PWU = {};
 	try
 	{
-		PWU = JSON.parse(localStorage.getItem("frogs-unlock")) || {};
+		localStorage.removeItem("frogs-unlock");
 	}
 	catch (e)
 	{
+	}
+	function prunePW()
+	{
+		const keep = new Set(names.map(pkey));
+		for (const k in PWU) if (!keep.has(k)) delete PWU[k];
 	}
 	async function hashPw(salt, pw)
 	{
@@ -337,8 +543,13 @@ export function initFrogs()
 	};
 	let pwRes = null,
 		pwName = "";
-	function askPw(n)
+	async function cloudWait()
 	{
+		for (let i = 0; i < 40 && DB && !cloudReady; i++) await new Promise((r) => setTimeout(r, 100));
+	}
+	async function askPw(n)
+	{
+		await cloudWait();
 		return new Promise((res) =>
 		{
 			if (pwRes) pwRes(false);
@@ -347,7 +558,7 @@ export function initFrogs()
 			const has = !!prof(n).pw;
 			$("#pwt").textContent = has ? `${n}'s password` : `Make a password for ${n}`;
 			$("#pwd").textContent = has
-				? `Type ${n}'s password to play, shop or reset as ${n}. This computer will remember it.`
+				? `Type ${n}'s password to play, shop or reset as ${n}. `
 				: `${n} doesn't have a password yet. Pick one so nobody else can use ${n}'s points and frogs. You'll need it on every computer.`;
 			$("#pw1").value = "";
 			$("#pw2").value = "";
@@ -408,13 +619,6 @@ export function initFrogs()
 			};
 			PWU[k] = h;
 			saveShop();
-		}
-		try
-		{
-			localStorage.setItem("frogs-unlock", JSON.stringify(PWU));
-		}
-		catch (e)
-		{
 		}
 		sfx("win");
 		pwDone(true);
@@ -527,11 +731,33 @@ export function initFrogs()
 	{
 	}
 	let cfg = ["human", "human", "off", "off"],
-		names = SLOTS.map((S) => S.name);
+		names = SLOTS.map((S) => S.name),
+		cols = [0, 1, 2, 3];
+	try
+	{
+		const c = JSON.parse(localStorage.getItem("frogs-colors"));
+		if (Array.isArray(c) && c.length == 4) cols = c.map((v, i) => (v >= 0 && v < 16 ? v | 0 : i));
+	}
+	catch (e)
+	{
+	}
 	try
 	{
 		const n = JSON.parse(localStorage.getItem("frogs-names"));
 		if (Array.isArray(n) && n.length == 4) names = n.map((v, i) => String(v || "").slice(0, 12) || SLOTS[i].name);
+	}
+	catch (e)
+	{
+	}
+	try
+	{
+		if (localStorage.getItem("frogs-epoch") !== "2")
+		{
+			["frogs-profiles", "frogs-best", "frogs-species", "frogs-unlock"].forEach((k) =>
+				localStorage.removeItem(k),
+			);
+			localStorage.setItem("frogs-epoch", "2");
+		}
 	}
 	catch (e)
 	{
@@ -715,7 +941,7 @@ export function initFrogs()
 	{
 		const st = [];
 		for (let v = f.step || SZ(f); v >= 1; v = v > 1 ? Math.ceil(v / 2) : 0) if (!st.includes(v)) st.push(v);
-		return far ? [f.hop || 2, ...st] : st;
+		return far ? [(f.hop || 2) + (f.nightHop && G && G.turn % DAYLEN >= NIGHT ? 1 : 0), ...st] : st;
 	};
 	const tcell = (f, dx, dy, d) => [
 		dx > 0 ? f.x + SZ(f) - 1 + d : dx < 0 ? f.x - d : f.x,
@@ -831,6 +1057,7 @@ export function initFrogs()
 
 	function mkFrog(slot, x, y, ai)
 	{
+		ensureSlot(slot);
 		const S = SLOTS[slot],
 			o = NET.cfg && NET.o && NET.o[slot],
 			nm = o ? o.name : ai ? "CPU " + cpuNo(NET.cfg || cfg, slot) : names[slot],
@@ -867,9 +1094,12 @@ export function initFrogs()
 			aiT: 400,
 			croakT: 0,
 			name: nm,
-			body: S.body,
-			dark: S.dark,
-			belly: S.belly,
+			...((C) => (
+			{
+				body: C[1],
+				dark: C[2],
+				belly: C[3],
+			}))(COLORS[o && o.col != null ? o.col : slot < 4 ? cols[slot] : slot % 16] || COLORS[0]),
 			i: slot,
 			ai,
 			x,
@@ -954,7 +1184,7 @@ export function initFrogs()
 		{
 			if (c != "off")
 			{
-				const f = mkFrog(i, ...(mode == "vs" ? VSTART : START)[i], c == "ai");
+				const f = mkFrog(i, ...spawnAt(i, mode == "vs"), c == "ai");
 				G.frogs.push(f);
 				G.all.push(f);
 			}
@@ -1065,7 +1295,7 @@ export function initFrogs()
 				G.fx.push(
 					{
 						x: f.x + SZ(f) / 2 - 0.5,
-						y: f.y - 0.6,
+						y: f.y + SZ(f) * 0.55,
 						text: parts.join(" · "),
 						col: "#ffe066",
 						t: 0,
@@ -1403,8 +1633,33 @@ export function initFrogs()
 		fx(f.x, f.y, n ? `Ribbit! +${n}` : "Ribbit", "#ffe066");
 		if (n) loopClaim(f);
 	}
+	function wideClaim(f)
+	{
+		if (!f.wide || (f.wx === f.x && f.wy === f.y)) return;
+		f.wx = f.x;
+		f.wy = f.y;
+		for (const [dx, dy] of [
+			[1, 0],
+			[-1, 0],
+			[0, 1],
+			[0, -1],
+		])
+		{
+			const x = f.x + dx,
+				y = f.y + dy;
+			if (owner(x, y) != null || tile(x, y) == "k") continue;
+			if (G.mode == "vs") claimFor(f, x, y, true);
+			else
+			{
+				G.own.set(K(x, y), "F");
+				G.terr++;
+				G.score += 2;
+			}
+		}
+	}
 	function loopClaim(f)
 	{
+		wideClaim(f);
 		const vs = G.mode == "vs",
 			tag = vs ? "P" + f.i : "F";
 		const sz = G.own.ver || 0;
@@ -1522,9 +1777,11 @@ export function initFrogs()
 		G.plants = G.plants.filter((e) => e !== p);
 		const berry = p.kind == "berry",
 			pts = (berry ? 15 : 8) * (f.gulp || 1);
-		f.food = Math.min(10, f.food + (berry ? 2 : 1) * (f.gulp || 1));
+		const hm = f.herb ? 2 : 1;
+		f.food = Math.min(10, f.food + (berry ? 2 : 1) * (f.gulp || 1) * hm);
 		f.ft = FOODT;
-		if (!berry) f.wet = Math.min(WMAX, f.wet + 3);
+		f.wet = Math.min(WMAX, f.wet + (berry ? 2 : 3) * hm);
+		if (f.wet > 0) f.dried = false;
 		if (f.starve || f.starved)
 		{
 			f.starve = 0;
@@ -1595,7 +1852,8 @@ export function initFrogs()
 			if (fl) eat(f, fl);
 		}
 	}
-	const HPMAX = 3;
+	const HPMAX = 3,
+		HPM = (f) => f.hpm || HPMAX;
 	function knock(f, why)
 	{
 		if (f.ko) return;
@@ -1604,14 +1862,25 @@ export function initFrogs()
 			fx(f.x, f.y, "Phew!", "#fff");
 			return;
 		}
-		if (f.hp === undefined) f.hp = HPMAX;
+		if (f.hp === undefined) f.hp = HPM(f);
 		if (f.inv > 0)
 		{
 			fx(f.x, f.y, "Dodged!", "#fff");
 			return;
 		}
+		if (f.safeHome && owner(f.x, f.y) === "F")
+		{
+			fx(f.x, f.y, "Safe at home!", "#fff");
+			return;
+		}
+		if (f.dodge && Math.random() < f.dodge)
+		{
+			fx(f.x, f.y, "Dodged!", "#fff");
+			f.inv = 1;
+			return;
+		}
 		f.hp--;
-		f.inv = 2;
+		f.inv = f.safe || 2;
 		f.hpT = 0;
 		if (f.hp > 0)
 		{
@@ -1619,7 +1888,7 @@ export function initFrogs()
 			sfx("hit");
 			return;
 		}
-		f.hp = HPMAX;
+		f.hp = HPM(f);
 		f.ko = 6;
 		f.fresh = true;
 		f.tg = null;
@@ -1657,7 +1926,7 @@ export function initFrogs()
 	function revive(o, by)
 	{
 		o.ko = 0;
-		o.hp = HPMAX;
+		o.hp = HPM(o);
 		o.inv = 2;
 		log(`${by.name} revives ${o.name}!`);
 		fx(o.x, o.y, "Revived!", "#b6ffa8");
@@ -2435,6 +2704,11 @@ export function initFrogs()
 				else if (!mu && !o.dried && !o.starved && o.wet >= WMAX)
 					log(`${f.name} yanks ${o.name} over with a sticky tongue!`);
 				share(f, o, mu);
+				if (f.healer && (o.hp ?? HPM(o)) < HPM(o))
+				{
+					o.hp = (o.hp ?? HPM(o)) + 1;
+					fx(o.x, o.y, "+♥", "#ff8fa8");
+				}
 				if (o.starved || o.food <= 2) shareFood(f, o);
 				eatAt(o);
 				claim(o);
@@ -2472,6 +2746,7 @@ export function initFrogs()
 				fx(e.x, e.y, "Team tongue!", "#ffe066");
 			}
 			hurt(e, dmg);
+			if (by.some((q) => q.stunL)) e.stun = Math.max(e.stun || 0, 4);
 			if (by.some((q) => q.dmg > 1 && !q.claw))
 			{
 				e.stun = Math.max(e.stun, 4);
@@ -2548,7 +2823,7 @@ export function initFrogs()
 		for (const f of fr)
 		{
 			if (f.inv > 0) f.inv--;
-			if ((f.hp ?? HPMAX) < HPMAX && !f.ko && ++f.hpT >= 8)
+			if ((f.hp ?? HPM(f)) < HPM(f) && !f.ko && ++f.hpT >= 8)
 			{
 				f.hp++;
 				f.hpT = 0;
@@ -2566,6 +2841,7 @@ export function initFrogs()
 			}
 			if (out(f)) continue;
 			moist(f, false);
+			if (f.magnet) for (const fl of G.flies.filter((q) => cheb(q, f) <= 2)) eat(f, fl);
 			if (f.wet == 3) fx(f.x, f.y, "Thirsty!", "#9fd4ff");
 			if (f.wet <= 0)
 			{
@@ -2709,6 +2985,11 @@ export function initFrogs()
 					{
 						knock(f, e.type == "snake" ? "was caught by a snake" : "was gulped by a pike");
 						e.stun = 2;
+						if (f.thorn)
+						{
+							fx(e.x, e.y, "Poison skin!", "#c7ff6b");
+							hurt(e, 1);
+						}
 					}
 				}
 			}
@@ -2780,7 +3061,7 @@ export function initFrogs()
 		const g = G,
 			now = performance.now();
 		if (f.cd > now || out(f)) return;
-		f.cd = now + 230;
+		f.cd = now + (f.quick ? 120 : 230);
 		const others = g.frogs.filter((o) => o !== f),
 			ps = others.map((o) => (
 			{
@@ -2988,6 +3269,7 @@ export function initFrogs()
 		for (const f of fr)
 		{
 			moist(f, true);
+			if (f.magnet) for (const fl of G.flies.filter((q) => cheb(q, f) <= 2)) eat(f, fl);
 			if (f.wet == 3) fx(f.x, f.y, "Thirsty!", "#9fd4ff");
 			if (f.wet <= 0) f.dead = "dried out";
 			f.ft -= f.eatM || 1;
@@ -3062,6 +3344,11 @@ export function initFrogs()
 		if (ts.some((t) => t == "p"))
 		{
 			f.wet = Math.min(WMAX, f.wet + 3);
+			return;
+		}
+		if (f.soak && ts.some((t) => t == "m" || t == "r"))
+		{
+			f.wet = Math.min(WMAX, f.wet + 1);
 			return;
 		}
 		const soft = ts.every((t) => t == "m" || t == "r" || t == "t"),
@@ -3278,12 +3565,14 @@ export function initFrogs()
 	const CPUSP = () => Object.keys(SPECIES).filter((k) => !SPECIES[k].hidden && !SPECIES[k].secret);
 	function slotsHTML()
 	{
-		return `<div class="slots">${SLOTS.map(
-			(S, i) =>
-				`<div class="srow"><span class="dot" style="--c:${S.body}"></span>${cfg[i] == "ai" ? `<span class="cpun">CPU ${cpuNo(cfg, i)}</span>` : `<input class="nm" data-n="${i}" value="${esc(names[i])}" maxlength="12" aria-label="Name for the ${["green", "orange", "purple", "yellow"][i]} frog">`}<select class="spsel" data-sp="${i}" aria-label="Species for ${cfg[i] == "ai" ? "the CPU" : esc(names[i])}">${(cfg[i] == "ai" ? CPUSP() : prof(names[i]).owned).map((k) => `<option value="${k}" ${spc[i] == k ? "selected" : ""}>${SPECIES[k].name}</option>`).join("")}</select>${spc[i] == "god" && cfg[i] != "ai" && prof(names[i]).owned.includes("god") ? `<label class="gsz">Size <input type="number" min="4" max="30" step="1" value="${godSz[i]}" data-gs="${i}" aria-label="God Frog size">×${godSz[i]}</label>` : ""}<div class="seg" role="group" aria-label="${esc(names[i])}">${MODES.map(
-					([v, l]) => `<button data-s="${i}" data-v="${v}" aria-pressed="${cfg[i] == v}">${l}</button>`,
-				).join("")}</div></div>`,
-		).join("")}</div>`;
+		return `<div class="slots">${SLOTS.slice(0, 4)
+			.map(
+				(S, i) =>
+					`<div class="srow"><select class="colsel" data-col="${i}" aria-label="Color for frog ${i + 1}" style="--c:${COLORS[cols[i]][1]}">${COLORS.map((C, k) => `<option value="${k}" ${k == cols[i] ? "selected" : ""}>${C[0]}</option>`).join("")}</select>${cfg[i] == "ai" ? `<span class="cpun">CPU ${cpuNo(cfg, i)}</span>` : `<input class="nm" data-n="${i}" value="${esc(names[i])}" maxlength="12" aria-label="Name for the ${["green", "orange", "purple", "yellow"][i]} frog">`}<select class="spsel" data-sp="${i}" aria-label="Species for ${cfg[i] == "ai" ? "the CPU" : esc(names[i])}">${(cfg[i] == "ai" ? CPUSP() : prof(names[i]).owned).map((k) => `<option value="${k}" ${spc[i] == k ? "selected" : ""}>${SPECIES[k].name}</option>`).join("")}</select>${spc[i] == "god" && cfg[i] != "ai" && prof(names[i]).owned.includes("god") ? `<label class="gsz">Size <input type="number" min="4" max="30" step="1" value="${godSz[i]}" data-gs="${i}" aria-label="God Frog size">×${godSz[i]}</label>` : ""}<div class="seg" role="group" aria-label="${esc(names[i])}">${MODES.map(
+						([v, l]) => `<button data-s="${i}" data-v="${v}" aria-pressed="${cfg[i] == v}">${l}</button>`,
+					).join("")}</div></div>`,
+			)
+			.join("")}</div>`;
 	}
 	let lastMenu = ["Frogs", ""];
 	function menu(title, body)
@@ -3302,7 +3591,7 @@ export function initFrogs()
 			)} <button class="btn sm alt" id="shopbtn">Frog shop</button> <button class="btn sm alt" id="resetbtn">Reset progress</button></p><div class="seg mode" role="group" aria-label="Game mode"><button data-m="coop" aria-pressed="${mode == "coop"}">Co-op</button><button data-m="vs" aria-pressed="${mode == "vs"}">Versus</button></div>
     <div class="seg mode tsel" role="group" aria-label="Versus time limit" ${mode == "vs" ? "" : "hidden"}>${[2, 3, 5, 0].map((t) => `<button data-t="${t}" aria-pressed="${vsMin == t}">${t ? t + " min" : "Endless"}</button>`).join("")}</div>
     <p class="lbl" id="mdesc">${MDESC[mode]}</p>
-    <div class="seg mode" role="group" aria-label="Screen"><button data-sv="0" aria-pressed="${!splitPref}">Auto split</button><button data-sv="1" aria-pressed="${splitPref}">Always split</button></div>${slotsHTML()}<div class="online" id="online">${onlineHTML()}</div>${goHTML()}`;
+    <div class="seg mode" role="group" aria-label="Screen"><button data-sv="0" aria-pressed="${!splitPref}">Auto split</button><button data-sv="1" aria-pressed="${splitPref}">Always split</button></div>${slotsHTML()}<div class="online" id="online">${onlineHTML()}</div>${goHTML()}<div id="chatdock"></div>`;
 		$("#ov").hidden = false;
 		if ($("#go")) $("#go").onclick = start;
 		$("#shopbtn").onclick = shop;
@@ -3387,6 +3676,21 @@ export function initFrogs()
 			wood: "Dries out half as fast",
 			chorus: "Bigger croaks, Big Croak alone",
 			dart: "Poison: double damage, freezes rivals",
+			tomato: "4 hearts, short tongue",
+			cane: "5 hearts, dries slowly",
+			rocket: "Moves twice as often",
+			burrow: "Grabs tiles next to where it lands",
+			paradox: "Licks stun twice as long",
+			mossy: "Licks heal friends",
+			pacman: "Food drops half as fast",
+			redeye: "Dodges 1 in 3 bites, sits in trees",
+			holder: "Marsh and reeds refill it",
+			turtle: "Long safe time after a bite",
+			straw: "Bites hurt the predator",
+			fruit: "Double food and water from plants",
+			night: "Hops 3 at night",
+			pumpkin: "Pulls in nearby flies",
+			purple: "Safe from bites on your land",
 			rain: "Barely dries out, short tongue",
 			cricket: "Hops 5, short tongue",
 			mantella: "Poison: double damage, long tongue",
@@ -3463,7 +3767,31 @@ export function initFrogs()
 	{
 		if (ev.target.closest(".nm"))
 		{
-			if ($("#ovc .slots")) menu(...lastMenu);
+			setTimeout(() =>
+			{
+				const ae = document.activeElement;
+				if (
+					!$("#ov").hidden &&
+					$("#pwbox").hidden &&
+					$("#ovc .slots") &&
+					!(ae && ae.closest && ae.closest("#ovc input,#ovc select"))
+				)
+					menu(...lastMenu);
+			}, 250);
+			return;
+		}
+		const cs = ev.target.closest("[data-col]");
+		if (cs)
+		{
+			cols[+cs.dataset.col] = Math.max(0, Math.min(15, +cs.value | 0));
+			try
+			{
+				localStorage.setItem("frogs-colors", JSON.stringify(cols));
+			}
+			catch (e)
+			{
+			}
+			menu(...lastMenu);
 			return;
 		}
 		const gs = ev.target.closest("[data-gs]");
@@ -3535,6 +3863,7 @@ export function initFrogs()
 		if (!n) return;
 		const i = +n.dataset.n;
 		names[i] = n.value.trim().slice(0, 12) || SLOTS[i].name;
+		prunePW();
 		try
 		{
 			localStorage.setItem("frogs-names", JSON.stringify(names));
@@ -3896,7 +4225,7 @@ export function initFrogs()
 		{
 			const pl = [...NET.peers.values()];
 			return `<p class="lbl">Online room code: <b class="code">${esc(NET.code)}</b> · friends type it and press Join.</p><ul><li>${esc(me)} (you, host)</li>${pl.map((p) => `<li>${esc(p.name)}</li>`).join("")}</ul>
-    <p class="lbl">${pl.length > 3 ? "Only 4 frogs fit: the first 3 friends play. " : ""}Friends take the Off slots first, then CPU slots.</p><div class="bankline"><button class="btn sm alt" id="nleave">Leave room</button></div><p class="lbl" id="nmsg">${esc(NET.msg)}</p>`;
+    <p class="lbl">${""}Any number of friends can join. They take Off slots first, then CPU slots, then get new frogs.</p><div class="bankline"><button class="btn sm alt" id="nleave">Leave room</button></div><p class="lbl" id="nmsg">${esc(NET.msg)}</p>`;
 		}
 		const L = NET.lob;
 		return `<p class="lbl">In room <b class="code">${esc(NET.code)}</b>${L ? ` · ${L.m == "vs" ? "Versus" : "Co-op"}` : ""}</p><ul>${L ? L.pl.map((n) => `<li>${esc(n)}</li>`).join("") : "<li>Looking for the host…</li>"}</ul><div class="bankline"><button class="btn sm alt" id="nleave">Leave room</button></div><p class="lbl" id="nmsg">${esc(NET.msg)}</p>`;
@@ -4106,6 +4435,7 @@ export function initFrogs()
 				name: (String(d.name || "Frog").trim() || "Frog").slice(0, 12),
 				sp: SPECIES[d.sp] ? d.sp : "common",
 				gs,
+				col: Number.isInteger(d.col) && d.col >= 0 && d.col < 16 ? d.col : null,
 				ch:
 					d.ch && typeof d.ch == "object"
 						?
@@ -4161,8 +4491,8 @@ export function initFrogs()
 			.sort((a, b) => a.t0 - b.t0)
 			.forEach((p) =>
 			{
-				const s = order.shift();
-				if (s === undefined) return;
+				let s = order.shift();
+				if (s === undefined) s = ec.length;
 				ec[s] = "human";
 				o[s] = p;
 				slots[p.id] = s;
@@ -4182,6 +4512,8 @@ export function initFrogs()
 		);
 		newGame(false);
 		G.net = true;
+		buildPanels();
+		hud();
 		for (const m of [G.own, G.ov, G.fix, G.sink]) m.d = new Map();
 		NET.go =
 		{
@@ -4267,7 +4599,6 @@ export function initFrogs()
 			"split",
 			"shake",
 			"last",
-			"events",
 			"idle",
 			"over",
 			"remote",
@@ -4309,7 +4640,9 @@ export function initFrogs()
 						e,
 					},
 				);
-		// entities
+		// entities (sent less often when lots of frogs are playing, to stay under the message limit)
+		NET.stk = (NET.stk || 0) + 1;
+		if (NET.stk % Math.max(1, Math.ceil(g.all.length / 6))) return;
 		const ref = new Set(g.all),
 			near = (o) => g.all.some((f) => Math.abs(o.x - f.x) < 48 && Math.abs(o.y - f.y) < 36);
 		const m = {};
@@ -4371,6 +4704,7 @@ export function initFrogs()
 				name: n,
 				sp: prof(n).owned.includes(spc[i]) ? spc[i] : "common",
 				gs: godSz[i],
+				col: cols[i],
 				ch: cheatOf(n),
 			},
 		);
@@ -4381,7 +4715,7 @@ export function initFrogs()
 		NET.seen = Date.now();
 		const s = d.slots[NET.id];
 		NET.gid = d.gid;
-		if (typeof s != "number" || s < 0 || s > 3)
+		if (typeof s != "number" || s < 0 || s > 255)
 		{
 			netMsg("The host started a game, but it was full. Wait for the next one.");
 			return;
@@ -4484,7 +4818,8 @@ export function initFrogs()
 			byI = {};
 		for (const n of o.a)
 		{
-			if (!n || typeof n != "object" || typeof n.i != "number" || !SLOTS[n.i]) continue;
+			if (!n || typeof n != "object" || typeof n.i != "number" || n.i < 0 || n.i > 255) continue;
+			ensureSlot(n.i);
 			const f = old.get(n.i) ||
 			{
 				rx: n.x,
@@ -4519,6 +4854,12 @@ export function initFrogs()
 		const m = o.m && typeof o.m == "object" ? fix(o.m, 0) : {};
 		for (const k in m) if (!GSKIP.has(k) && k != "seed" && k != "mode") g[k] = m[k];
 		if (!(g.vsLeft >= 0)) g.vsLeft = Infinity;
+		g.events = Array.isArray(g.events)
+			? g.events
+					.filter((e) => typeof e == "string")
+					.slice(0, 6)
+					.map((e) => e.slice(0, 200))
+			: [];
 		g.acts = m.acts && typeof m.acts == "object" ? m.acts : {};
 		if (!Array.isArray(g.fx)) g.fx = [];
 		if (!Array.isArray(g.strikes)) g.strikes = [];
@@ -4615,6 +4956,7 @@ export function initFrogs()
 		NET.mq = F.q;
 		drain();
 	}
+	const CHAT = document.getElementById("chat");
 	const SLOTC = ["#3c9a4e", "#e07b28", "#8d63bd", "#c9a300"];
 	function chatAdd(name, text, col, sys)
 	{
@@ -4689,7 +5031,7 @@ export function initFrogs()
 		if (k == "heal")
 		{
 			f.ko = 0;
-			f.hp = HPMAX;
+			f.hp = HPM(f);
 			f.dried = false;
 			f.starved = false;
 			f.starve = 0;
@@ -4793,10 +5135,10 @@ export function initFrogs()
 			{
 				n,
 				t,
-				c: G && G.net ? NET.slot : -1,
+				c: cols[myHi()],
 			},
 		);
-		chatAdd(n, t, SLOTC[G && G.net ? NET.slot : myHi()]);
+		chatAdd(n, t, COLORS[cols[myHi()]][2]);
 		$("#chatin").value = "";
 	});
 	$("#cmin").onclick = () =>
@@ -4809,14 +5151,47 @@ export function initFrogs()
 	{
 		const t = clean(d.t);
 		if (!t) return;
-		chatAdd((clean(d.n) || "Frog").slice(0, 12), t, SLOTC[d.c] || "#1d3324");
+		chatAdd((clean(d.n) || "Frog").slice(0, 12), t, (COLORS[d.c] || [])[2] || "#1d3324");
 		sfx("lock");
 	}
 	function chatShow()
 	{
-		const c = $("#chat");
+		const c = CHAT;
 		c.hidden = !NET.rm;
-		if (NET.rm) $("#croom").textContent = "room " + NET.code;
+		if (NET.rm) c.querySelector("#croom").textContent = "room " + NET.code;
+		placeChat();
+	}
+	function placeChat()
+	{
+		const c = CHAT,
+			d = document.getElementById("chatdock"),
+			ov = document.getElementById("ov");
+		if (ov && !ov.hidden && d && !c.hidden)
+		{
+			if (c.parentNode !== d) d.append(c);
+			c.classList.add("dock");
+		}
+		else
+		{
+			if (c.parentNode !== document.body) document.body.append(c);
+			c.classList.remove("dock");
+		}
+	}
+	{
+		const mo = new MutationObserver(() => placeChat());
+		mo.observe(
+			document.getElementById("ov"),
+			{
+				attributes: true,
+				attributeFilter: ["hidden"],
+			},
+		);
+		mo.observe(
+			document.getElementById("ovc"),
+			{
+				childList: true,
+			},
+		);
 	}
 	function input(slot, cmd)
 	{
@@ -4915,7 +5290,7 @@ export function initFrogs()
 		}
 		const now = performance.now();
 		if (g.busy || f.cd > now) return;
-		f.cd = now + 300;
+		f.cd = now + (f.quick ? 150 : 300);
 		g.acts =
 		{
 			[slot]: mkAct(),
@@ -5033,13 +5408,6 @@ export function initFrogs()
 			P = prof(n);
 		delete P.pw;
 		delete PWU[pkey(n)];
-		try
-		{
-			localStorage.setItem("frogs-unlock", JSON.stringify(PWU));
-		}
-		catch (e)
-		{
-		}
 		saveShop();
 		$("#cmsg").textContent = `${n} has no password now. They can make a new one next time they play.`;
 	};
@@ -5217,7 +5585,7 @@ export function initFrogs()
 	{
 		const S = SLOTS[f.i],
 			j = f.i;
-		return `<section class="pan" id="pan${j}" style="--c:${S.body}">
+		return `<section class="pan" id="pan${j}" style="--c:${f.body}">
     <h2><span class="dot"></span>${f.ai ? `<span class="ai">${esc(f.name)}</span>` : esc(f.name)}</h2><p class="lbl sp">${SPECIES[f.sp].name}${f.ai ? "" : ` · bank ${prof(f.name).bank.toLocaleString()}`}</p>
     <p class="lbl">Food <span id="ft${j}"></span></p><div class="food" id="food${j}"></div>
     <p class="lbl">Moisture</p><div class="food wet" id="wet${j}"></div>${G.mode == "vs" ? "" : `<p class="lbl">Health</p><div class="food hpb" id="hp${j}"></div>`}
@@ -5233,6 +5601,11 @@ export function initFrogs()
       <div class="wide three"><button class="hp" data-c="hop">Hop</button><button class="tg" data-c="tongue">Lick</button><button data-c="croak">Croak</button></div></div>`
 	}
   </section>`;
+	}
+	function pcol(v)
+	{
+		const f = G.all.find((f) => "P" + f.i === v);
+		return f ? f.body : "#999";
 	}
 	function buildPanels()
 	{
@@ -5288,12 +5661,15 @@ export function initFrogs()
 				(_, k) => `<i class="${k < f.food ? "on" : ""}"></i>`,
 			).join("");
 			if ($("#hp" + i))
+			{
+				$("#hp" + i).style.gridTemplateColumns = `repeat(${HPM(f)},1fr)`;
 				$("#hp" + i).innerHTML = Array.from(
 					{
-						length: HPMAX,
+						length: HPM(f),
 					},
-					(_, k) => `<i class="${k < (f.hp ?? HPMAX) ? "on" : ""}"></i>`,
+					(_, k) => `<i class="${k < (f.hp ?? HPM(f)) ? "on" : ""}"></i>`,
 				).join("");
+			}
 			$("#wet" + i).classList.toggle("low", f.wet <= 3);
 			$("#wet" + i).innerHTML = Array.from(
 				{
@@ -5375,7 +5751,7 @@ export function initFrogs()
 			if (typeof v != "string") return;
 			const [x, y] = k.split(",").map(Number);
 			if (x < x0 || y < y0 || x >= x0 + cw || y >= y0 + chh) return;
-			MX.fillStyle = v == "F" ? OC.F : SLOTS[+v[1]].body;
+			MX.fillStyle = v == "F" ? OC.F : pcol(v);
 			MX.fillRect((x - x0) * cs, (y - y0) * cs, cs, cs);
 		});
 		MX.strokeStyle = "rgba(0,0,0,.35)";
@@ -5573,8 +5949,7 @@ export function initFrogs()
 	function drawTerritory(x0, y0, x1, y1)
 	{
 		const byId = new Map(G.enemies.map((e) => [e.id, e.type]));
-		const col = (v) =>
-			v == null ? null : v == "F" ? OC.F : typeof v == "string" ? SLOTS[+v[1]].body : OC[byId.get(v)];
+		const col = (v) => (v == null ? null : v == "F" ? OC.F : typeof v == "string" ? pcol(v) : OC[byId.get(v)]);
 		for (let y = y0; y <= y1; y++)
 			for (let x = x0; x <= x1; x++)
 			{
@@ -6123,6 +6498,154 @@ export function initFrogs()
 				[0.07, 0.08],
 			])
 				ell(a * U, b * U, U * 0.045, U * 0.04, dark);
+		if (f.sp == "tomato")
+		{
+			X.fillStyle = "#3f9b3a";
+			X.beginPath();
+			X.ellipse(0, -U * 0.3, U * 0.09, U * 0.04, 0, 0, 7);
+			X.fill();
+		}
+		if (f.sp == "cane")
+			for (const [a, b] of [
+				[-0.13, -0.08],
+				[0.13, -0.08],
+				[-0.18, 0.08],
+				[0.18, 0.08],
+				[-0.08, 0.2],
+				[0.08, 0.2],
+				[0, -0.02],
+				[-0.2, -0.15],
+				[0.2, -0.15],
+			])
+				ell(a * U, b * U, U * 0.035, U * 0.035, "#8a6a3d");
+		if (f.sp == "rocket")
+		{
+			X.strokeStyle = "#fff";
+			X.lineWidth = 2.5;
+			X.beginPath();
+			for (const sx of [-0.07, 0.07])
+			{
+				X.moveTo(sx * U, -U * 0.12);
+				X.lineTo(sx * U, U * 0.27);
+			}
+			X.stroke();
+		}
+		if (f.sp == "burrow")
+			for (const [a, b] of [
+				[-0.15, 0.1],
+				[0.12, 0.14],
+				[0.02, 0.24],
+				[-0.06, -0.05],
+				[0.16, -0.02],
+			])
+				ell(a * U, b * U, U * 0.03, U * 0.022, "#7a5230");
+		if (f.sp == "paradox")
+		{
+			X.strokeStyle = dark;
+			X.lineWidth = 2;
+			X.beginPath();
+			X.moveTo(-U * 0.18, 0);
+			for (let k = 1; k <= 6; k++) X.lineTo(-U * 0.18 + k * U * 0.06, k % 2 ? U * 0.06 : 0);
+			X.stroke();
+		}
+		if (f.sp == "mossy")
+			for (const [a, b, r] of [
+				[-0.15, -0.02, 0.06],
+				[0.13, 0.06, 0.07],
+				[-0.05, 0.2, 0.05],
+				[0.17, -0.12, 0.045],
+				[-0.2, 0.15, 0.05],
+			])
+				ell(a * U, b * U, r * U, r * U * 0.8, "#6f8f2c");
+		if (f.sp == "pacman")
+		{
+			X.strokeStyle = dark;
+			X.lineWidth = 2.5;
+			X.beginPath();
+			X.arc(0, -U * 0.16, U * 0.17, 0.15 * Math.PI, 0.85 * Math.PI);
+			X.stroke();
+		}
+		if (f.sp == "holder")
+			for (const [a, b] of [
+				[-0.12, 0.04],
+				[0.1, 0.0],
+				[0.02, 0.17],
+				[-0.15, 0.2],
+				[0.15, 0.18],
+			])
+				ell(a * U, b * U, U * 0.03, U * 0.04, "#6cc0ff");
+		if (f.sp == "turtle")
+		{
+			X.strokeStyle = dark;
+			X.lineWidth = 1.5;
+			X.beginPath();
+			X.arc(0, U * 0.06, U * 0.12, 0, 7);
+			for (let k = 0; k < 6; k++)
+			{
+				const a = (k * Math.PI) / 3;
+				X.moveTo(Math.cos(a) * U * 0.12, U * 0.06 + Math.sin(a) * U * 0.12);
+				X.lineTo(Math.cos(a) * U * 0.2, U * 0.06 + Math.sin(a) * U * 0.2);
+			}
+			X.stroke();
+		}
+		if (f.sp == "straw")
+			for (const [a, b] of [
+				[-0.12, 0.02],
+				[0.11, -0.03],
+				[0.03, 0.16],
+				[-0.07, -0.12],
+				[0.14, 0.13],
+				[-0.16, 0.16],
+			])
+				ell(a * U, b * U, U * 0.035, U * 0.035, "#d81f3a");
+		if (f.sp == "fruit")
+		{
+			ell(U * 0.12, U * 0.12, U * 0.05, U * 0.05, "#e2557a");
+			ell(U * 0.2, U * 0.1, U * 0.045, U * 0.045, "#e2557a");
+			X.strokeStyle = "#3f9b3a";
+			X.lineWidth = 1.5;
+			X.beginPath();
+			X.moveTo(U * 0.16, U * 0.06);
+			X.lineTo(U * 0.17, 0);
+			X.stroke();
+		}
+		if (f.sp == "night")
+			for (const [a, b] of [
+				[-0.12, 0.03],
+				[0.1, -0.02],
+				[0.02, 0.17],
+				[-0.15, 0.18],
+				[0.16, 0.15],
+			])
+			{
+				X.fillStyle = "#fff8c0";
+				X.beginPath();
+				for (let k = 0; k < 4; k++)
+				{
+					const an = (k * Math.PI) / 2;
+					X.lineTo(a * U + Math.cos(an) * U * 0.035, b * U + Math.sin(an) * U * 0.035);
+					X.lineTo(
+						a * U + Math.cos(an + Math.PI / 4) * U * 0.012,
+						b * U + Math.sin(an + Math.PI / 4) * U * 0.012,
+					);
+				}
+				X.fill();
+			}
+		if (f.sp == "pumpkin")
+			for (const [a, b] of [
+				[-0.1, 0.0],
+				[0.1, 0.0],
+				[0, 0.15],
+				[-0.15, 0.15],
+				[0.15, 0.15],
+			])
+				ell(a * U, b * U, U * 0.04, U * 0.04, "#ff9a1f");
+		if (f.sp == "purple")
+		{
+			X.globalAlpha = (f.glass ? 0.62 : 1) * 0.5;
+			ell(0, U * 0.02, U * 0.24, U * 0.27, "#7b4bb3");
+			X.globalAlpha = f.glass ? 0.62 : 1;
+		}
 		if (f.sp == "tree")
 			for (const [a, b] of [
 				[-0.31, -0.14],
@@ -6148,7 +6671,7 @@ export function initFrogs()
 				X.lineTo(ex - r, ey + r);
 				X.stroke();
 			}
-			else ell(sx * U * 0.13, -U * 0.235, U * 0.045, U * 0.045, "#1b1b1b");
+			else ell(sx * U * 0.13, -U * 0.235, U * 0.045, U * 0.045, f.sp == "redeye" ? "#d62020" : "#1b1b1b");
 			ell(sx * U * 0.17, -U * 0.06, U * 0.04, U * 0.03, "rgba(255,120,150,.6)");
 		}
 		X.globalAlpha = 1;
