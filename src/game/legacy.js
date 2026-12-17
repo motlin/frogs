@@ -947,6 +947,15 @@ export function initFrogs()
 		dx > 0 ? f.x + SZ(f) - 1 + d : dx < 0 ? f.x - d : f.x,
 		dy > 0 ? f.y + SZ(f) - 1 + d : dy < 0 ? f.y - d : f.y,
 	];
+	// every cell across the frog's width at distance d, so a big frog's tongue can reach things in any of its columns or rows
+	const tcells = (f, dx, dy, d) =>
+	{
+		const [x, y] = tcell(f, dx, dy, d),
+			z = SZ(f),
+			out = [];
+		for (let k = 0; k < z; k++) out.push(dx ? [x, y + k] : [x + k, y]);
+		return out;
+	};
 	const occFrog = (x, y) => G.frogs.some((f) => covers(f, x, y));
 	const mid = () =>
 	{
@@ -2617,13 +2626,21 @@ export function initFrogs()
 				hit = null;
 			for (let d = 1; d <= R; d++)
 			{
-				const [x, y] = tcell(f, dx, dy, d);
-				if (tile(x, y) == "k")
+				const cs = tcells(f, dx, dy, d).filter(([x, y]) => tile(x, y) != "k");
+				if (!cs.length)
 				{
 					len = d - 0.55;
 					break;
 				}
-				const o = others(f).find((o) => covers(o, x, y));
+				let o = null,
+					e = null,
+					fl = null;
+				for (const [x, y] of cs)
+				{
+					o = o || others(f).find((q) => covers(q, x, y));
+					e = e || enemyAt(x, y);
+					fl = fl || snackAt(x, y);
+				}
 				if (o)
 				{
 					hit =
@@ -2635,7 +2652,6 @@ export function initFrogs()
 					len = d;
 					break;
 				}
-				const e = enemyAt(x, y);
 				if (e)
 				{
 					hit =
@@ -2646,7 +2662,6 @@ export function initFrogs()
 					len = d;
 					break;
 				}
-				const fl = snackAt(x, y);
 				if (fl)
 				{
 					hit =
@@ -3116,13 +3131,19 @@ export function initFrogs()
 			let len = R + 0.2;
 			for (let d = 1; d <= R; d++)
 			{
-				const [x, y] = tcell(f, dx, dy, d);
-				if (tile(x, y) == "k")
+				const cs = tcells(f, dx, dy, d).filter(([x, y]) => tile(x, y) != "k");
+				if (!cs.length)
 				{
 					len = d - 0.55;
 					break;
 				}
-				const o = others.find((o) => covers(o, x, y));
+				let o = null,
+					fl = null;
+				for (const [x, y] of cs)
+				{
+					o = o || others.find((q) => covers(q, x, y));
+					fl = fl || snackAt(x, y);
+				}
 				if (o)
 				{
 					len = d;
@@ -3146,7 +3167,6 @@ export function initFrogs()
 					}
 					break;
 				}
-				const fl = snackAt(x, y);
 				if (fl)
 				{
 					len = d;
@@ -4341,7 +4361,7 @@ export function initFrogs()
 				NET.lob =
 				{
 					m: d.m == "vs" ? "vs" : "coop",
-					pl: d.pl.slice(0, 8).map((n) => String(n).slice(0, 12)),
+					pl: d.pl.slice(0, 200).map((n) => String(n).slice(0, 12)),
 				};
 				netUI();
 			});
@@ -5609,6 +5629,15 @@ export function initFrogs()
 	}
 	function buildPanels()
 	{
+		if (G.net)
+		{
+			$("#left").innerHTML = G.all
+				.filter((f) => f.i == NET.slot)
+				.map(panelHTML)
+				.join("");
+			$("#right").innerHTML = "";
+			return;
+		}
 		$("#left").innerHTML = G.all
 			.filter((f) => f.i % 2 == 0)
 			.map(panelHTML)
