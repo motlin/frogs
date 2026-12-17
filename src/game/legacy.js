@@ -442,6 +442,56 @@ export function initFrogs()
 			},
 			desc: "Burrows into home ground: predators cannot bite it while it stands on your land (Co-op).",
 		},
+		darwin:
+		{
+			name: "Darwin's frog",
+			cost: 12000,
+			p:
+			{
+				medic: true,
+			},
+			desc: "A caring parent: any fainted frog right next to it wakes up on its own each tick.",
+		},
+		peeper:
+		{
+			name: "Spring peeper",
+			cost: 10000,
+			p:
+			{
+				peep: true,
+			},
+			desc: "Tiny but loud: its croak grabs empty tiles up to 3 away.",
+		},
+		marsupial:
+		{
+			name: "Marsupial frog",
+			cost: 8000,
+			p:
+			{
+				carry: true,
+			},
+			desc: "Carries extra: shares twice as much water and food when it licks a friend.",
+		},
+		hourglass:
+		{
+			name: "Hourglass treefrog",
+			cost: 14000,
+			p:
+			{
+				slow: true,
+			},
+			desc: "Time slows around it: predators within 2 tiles move only every other tick.",
+		},
+		golden:
+		{
+			name: "Panamanian golden frog",
+			cost: 20000,
+			p:
+			{
+				gold: true,
+			},
+			desc: "Lucky and rare: banks 25% extra points at the end of every game.",
+		},
 		hairy:
 		{
 			name: "Hairy frog",
@@ -1385,7 +1435,7 @@ export function initFrogs()
 			log(`${f.name} is too hungry to share food. Eat something first!`);
 			return;
 		}
-		const give = Math.min(f.food - 1, 3, 10 - o.food);
+		const give = Math.min(f.food - 1, f.carry ? 6 : 3, 10 - o.food);
 		o.food += give;
 		f.food -= give;
 		o.ft = FOODT;
@@ -1623,7 +1673,7 @@ export function initFrogs()
 	function soloCroak(f)
 	{
 		let n = 0;
-		const r = f.chorus ? 2 : 1,
+		const r = f.peep ? 3 : f.chorus ? 2 : 1,
 			z = SZ(f);
 		for (let y = f.y - r; y < f.y + z + r; y++)
 			for (let x = f.x - r; x < f.x + z + r; x++)
@@ -1920,7 +1970,7 @@ export function initFrogs()
 			log(`${f.name} is too dry to share water. Fill up in a pond first!`);
 			return;
 		}
-		const give = Math.min(f.wet - 1, o.dried ? 6 : 3, WMAX - o.wet);
+		const give = Math.min(f.wet - 1, (o.dried ? 6 : 3) * (f.carry ? 2 : 1), WMAX - o.wet);
 		o.wet += give;
 		f.wet -= give;
 		fx(o.x, o.y, `+${give} water`, "#9fd4ff");
@@ -2854,6 +2904,7 @@ export function initFrogs()
 				f.ft = FOODT;
 				continue;
 			}
+			if (f.medic && !out(f)) for (const o of fr) if (o !== f && o.ko && cheb(o, f) <= 1) revive(o, f);
 			if (out(f)) continue;
 			moist(f, false);
 			if (f.magnet) for (const fl of G.flies.filter((q) => cheb(q, f) <= 2)) eat(f, fl);
@@ -2929,6 +2980,7 @@ export function initFrogs()
 			}
 			if (winter) continue;
 			if (owner(e.x, e.y) == "F" && g.turn % 2 && !e.angry) continue;
+			if (g.turn % 2 && fr.some((q) => q.slow && !q.ko && cheb(q, e) <= 2)) continue;
 			const home = e.angry
 				?
 					{
@@ -3186,7 +3238,7 @@ export function initFrogs()
 		else
 		{
 			let n = 0;
-			const r = f.chorus ? 2 : 1,
+			const r = f.peep ? 3 : f.chorus ? 2 : 1,
 				z = SZ(f);
 			for (let y = f.y - r; y < f.y + z + r; y++)
 				for (let x = f.x - r; x < f.x + z + r; x++)
@@ -3696,6 +3748,11 @@ export function initFrogs()
 			wood: "Dries out half as fast",
 			chorus: "Bigger croaks, Big Croak alone",
 			dart: "Poison: double damage, freezes rivals",
+			darwin: "Wakes fainted frogs next to it",
+			peeper: "Croak grabs tiles 3 away",
+			marsupial: "Shares double water and food",
+			hourglass: "Slows nearby predators",
+			golden: "+25% points banked",
 			tomato: "4 hearts, short tongue",
 			cane: "5 hearts, dries slowly",
 			rocket: "Moves twice as often",
@@ -3870,7 +3927,7 @@ export function initFrogs()
 		const out = [];
 		for (const f of g.all.filter((f) => !f.ai && (!g.net || f.i == NET.slot)))
 		{
-			const e = g.mode == "vs" ? total(f) : g.score;
+			const e = Math.round((g.mode == "vs" ? total(f) : g.score) * (f.gold ? 1.25 : 1));
 			prof(f.name).bank += e;
 			out.push(`+${e.toLocaleString()} to ${esc(f.name)}`);
 		}
@@ -5003,7 +5060,7 @@ export function initFrogs()
 	}
 	const clean = (t) =>
 		String(t || "")
-			.replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/g, "")
+			.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, "")
 			.trim()
 			.slice(0, 140);
 	let chatT = 0;
@@ -6260,107 +6317,6 @@ export function initFrogs()
 		X.fillText("z z", cx, cy - T * 0.3);
 	}
 
-	function drawFoot(ax, ay, toes, U, dark, web)
-	{
-		const simple = U < 30;
-		if (web && !simple)
-		{
-			const a = X.globalAlpha;
-			X.globalAlpha = a * 0.9;
-			X.fillStyle = web;
-			X.beginPath();
-			X.moveTo(ax, ay);
-			X.lineTo(toes[0][0], toes[0][1]);
-			for (let i = 1; i < toes.length; i++)
-			{
-				const [px, py] = toes[i - 1],
-					[tx, ty] = toes[i];
-				X.quadraticCurveTo(
-					(px + tx) / 2 + (ax - (px + tx) / 2) * 0.15,
-					(py + ty) / 2 + (ay - (py + ty) / 2) * 0.15,
-					tx,
-					ty,
-				);
-			}
-			X.closePath();
-			X.fill();
-			X.globalAlpha = a;
-			X.strokeStyle = dark;
-			X.lineWidth = Math.max(1, U * 0.02);
-			X.stroke();
-		}
-		X.strokeStyle = dark;
-		X.lineWidth = Math.max(1, U * 0.034);
-		X.beginPath();
-		for (const [tx, ty] of toes)
-		{
-			X.moveTo(ax, ay);
-			X.lineTo(tx, ty);
-		}
-		X.stroke();
-		if (!simple) for (const [tx, ty] of toes) ell(tx, ty, U * 0.03, U * 0.03, dark);
-	}
-	function drawLegs(U, arc, col, dark, belly)
-	{
-		const lw = Math.max(2.5, U * 0.11);
-		X.lineCap = "round";
-		X.lineJoin = "round";
-		for (const sx of [-1, 1])
-		{
-			const P = (x, y) => [sx * x * U, y * U];
-			const hind = [
-					P(0.15, 0.18),
-					P(0.36 - arc * 0.04, 0.07 + arc * 0.12),
-					P(0.25 + arc * 0.03, 0.27 + arc * 0.1),
-				],
-				fore = [P(0.16, -0.05), P(0.34, -0.02), P(0.33, -0.11)],
-				[hx, hy] = hind[2],
-				[fx, fy] = fore[2];
-			drawFoot(
-				hx,
-				hy,
-				[
-					[0.14, -0.05],
-					[0.16, 0.04],
-					[0.11, 0.11],
-					[0.03, 0.13],
-				].map(([x, y]) => [hx + sx * x * U, hy + y * U]),
-				U,
-				dark,
-				belly,
-			);
-			drawFoot(
-				fx,
-				fy,
-				[
-					[-0.06, -0.08],
-					[0.01, -0.1],
-					[0.07, -0.07],
-					[0.09, 0],
-				].map(([x, y]) => [fx + sx * x * U, fy + y * U]),
-				U,
-				dark,
-			);
-			for (const leg of [hind, fore])
-			{
-				const w = leg == hind ? lw : lw * 0.8;
-				for (const [c, k] of [
-					[dark, w],
-					[col, w - Math.max(2, U * 0.045)],
-				])
-				{
-					if (k < 1.5) continue;
-					X.strokeStyle = c;
-					X.lineWidth = k;
-					X.beginPath();
-					X.moveTo(leg[0][0], leg[0][1]);
-					X.lineTo(leg[1][0], leg[1][1]);
-					X.lineTo(leg[2][0], leg[2][1]);
-					X.stroke();
-				}
-			}
-		}
-	}
 	function drawFrog(f, now)
 	{
 		const U = T * SZ(f) * (SZ(f) > 1 ? 0.9 : 1),
@@ -6405,7 +6361,21 @@ export function initFrogs()
 				sq = f.hd && pr > 0.9 ? (pr - 0.9) * 1.2 : 0;
 			X.scale(1 - st * 0.5 + sq, 1 + st - sq);
 		}
-		drawLegs(U, arc, col, dark, belly);
+		{
+			const leg = (x, y, rx, ry, an) =>
+			{
+				X.save();
+				X.translate(x, y);
+				X.rotate(an);
+				ell(0, 0, rx, ry, dark);
+				X.restore();
+			};
+			for (const sx of [-1, 1])
+			{
+				leg(sx * U * 0.25, U * 0.18, U * 0.09, U * 0.17, -sx * 0.45);
+				leg(sx * U * 0.27, -U * 0.09, U * 0.05, U * 0.1, sx * 0.6);
+			}
+		}
 		if (f.glass) X.globalAlpha = 0.62;
 		ell(0, 0, U * 0.27, U * 0.31, col, dark, 2);
 		ell(0, U * 0.07, U * 0.15, U * 0.16, belly);
@@ -6674,6 +6644,62 @@ export function initFrogs()
 			X.globalAlpha = (f.glass ? 0.62 : 1) * 0.5;
 			ell(0, U * 0.02, U * 0.24, U * 0.27, "#7b4bb3");
 			X.globalAlpha = f.glass ? 0.62 : 1;
+		}
+		if (f.sp == "darwin")
+		{
+			X.fillStyle = dark;
+			X.beginPath();
+			X.moveTo(0, -U * 0.4);
+			X.lineTo(-U * 0.05, -U * 0.28);
+			X.lineTo(U * 0.05, -U * 0.28);
+			X.fill();
+			ell(0, U * 0.08, U * 0.08, U * 0.06, "#ffe0ea");
+		}
+		if (f.sp == "peeper")
+		{
+			X.strokeStyle = dark;
+			X.lineWidth = 2.5;
+			X.beginPath();
+			X.moveTo(-U * 0.13, -U * 0.08);
+			X.lineTo(U * 0.13, U * 0.18);
+			X.moveTo(U * 0.13, -U * 0.08);
+			X.lineTo(-U * 0.13, U * 0.18);
+			X.stroke();
+		}
+		if (f.sp == "marsupial")
+		{
+			X.strokeStyle = dark;
+			X.lineWidth = 2;
+			X.beginPath();
+			X.arc(0, U * 0.12, U * 0.13, 0, Math.PI);
+			X.stroke();
+			ell(-U * 0.05, U * 0.16, U * 0.03, U * 0.03, "#6cc0ff");
+			ell(U * 0.05, U * 0.16, U * 0.03, U * 0.03, "#ffc27a");
+		}
+		if (f.sp == "hourglass")
+		{
+			X.fillStyle = dark;
+			X.beginPath();
+			X.moveTo(-U * 0.1, -U * 0.08);
+			X.lineTo(U * 0.1, -U * 0.08);
+			X.lineTo(-U * 0.1, U * 0.22);
+			X.lineTo(U * 0.1, U * 0.22);
+			X.closePath();
+			X.fill();
+		}
+		if (f.sp == "golden")
+		{
+			X.strokeStyle = "#ffd23f";
+			X.lineWidth = 3;
+			X.beginPath();
+			X.ellipse(0, 0, U * 0.27, U * 0.31, 0, 0, 7);
+			X.stroke();
+			for (const [a, b] of [
+				[-0.1, 0.0],
+				[0.1, 0.08],
+				[0, 0.2],
+			])
+				ell(a * U, b * U, U * 0.035, U * 0.035, "#1b1b1b");
 		}
 		if (f.sp == "tree")
 			for (const [a, b] of [
