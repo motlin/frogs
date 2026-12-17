@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Frogs</title>
+		<meta name="description" content="Hop, lick and croak your way across an endless misty pond." />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Frogs" />
+		<meta property="og:title" content="Frogs" />
+		<meta property="og:description" content="Hop, lick and croak your way across an endless misty pond." />
+		<meta property="og:url" content="https://frogs.motlin.com/" />
+		<meta property="og:image" content="https://frogs.motlin.com/og.jpg" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content="Frogs hopping across a misty pond" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content="Frogs" />
+		<meta name="twitter:description" content="Hop, lick and croak your way across an endless misty pond." />
+		<meta name="twitter:image" content="https://frogs.motlin.com/og.jpg" />
+		<link rel="manifest" href="/manifest.webmanifest" />
+		<meta name="theme-color" content="#9fd27e" />
+		<meta name="mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+		<meta name="apple-mobile-web-app-title" content="Frogs" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			rel="stylesheet"
+			href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"
+		/>
+		<link rel="stylesheet" href="/src/styles/game.css" />
+	</head>
+	<body>
+		<header>
+			<div class="wrap">
+				<div>
+					<h1>Frogs</h1>
+				</div>
+				<div class="meta">
+					<span class="chip" id="when">Day 1 · Spring · Morning</span>
+					<span class="chip terr">Territory <b id="terr">9</b></span>
+					<span class="chip">Score <b id="score">0</b></span>
+					<span class="chip">Best <b id="best">0</b></span>
+					<button class="btn alt" id="mute" aria-pressed="false">Sound on</button>
+					<button class="btn" id="restart">New game</button>
+				</div>
+			</div>
+		</header>
+
+		<main class="wrap play" id="play">
+			<div class="side" id="left"></div>
+			<div class="stage" id="stage">
+				<canvas id="board" aria-label="Pond grid"></canvas>
+				<div id="ov"><div class="card" id="ovc"></div></div>
+				<div id="chat" hidden>
+					<div class="chead">
+						<b>Chat</b> <span id="croom"></span
+						><button type="button" id="cmin" aria-label="Hide or show chat">–</button>
+					</div>
+					<div id="clog" aria-live="polite"></div>
+					<form id="cform" autocomplete="off">
+						<input
+							id="chatin"
+							maxlength="140"
+							placeholder="Say something…"
+							aria-label="Chat message"
+							spellcheck="true"
+						/>
+						<button class="btn sm" type="submit">Send</button>
+					</form>
+				</div>
+				<div id="pwbox" hidden>
+					<form class="card" id="pwf" autocomplete="off">
+						<h2 id="pwt">Password</h2>
+						<p class="lbl" id="pwd"></p>
+						<input
+							id="pw1"
+							class="nm"
+							type="password"
+							maxlength="40"
+							aria-label="Password"
+							autocomplete="off"
+						/>
+						<input
+							id="pw2"
+							class="nm"
+							type="password"
+							maxlength="40"
+							placeholder="Type it again"
+							aria-label="Type the password again"
+							autocomplete="off"
+						/>
+						<p class="bought" id="pwm"></p>
+						<div class="bankline">
+							<button class="btn" type="submit">OK</button>
+							<button class="btn alt" type="button" id="pwx">Cancel</button>
+						</div>
+					</form>
+				</div>
+				<div id="cheat" hidden>
+					<form class="card" id="cheatf" autocomplete="off">
+						<h2>Secret code</h2>
+						<label class="lbl"
+							>Player
+							<select class="spsel" id="cwho"></select
+						></label>
+						<input id="code" class="nm" aria-label="Secret code" spellcheck="false" />
+						<p class="bought" id="cmsg"></p>
+						<div id="godbox" hidden>
+							<p class="lbl">Unlimited powers for these names (each name has its own):</p>
+							<div id="clist"></div>
+							<div class="cadd">
+								<input
+									id="god"
+									class="nm"
+									maxlength="12"
+									placeholder="Add a name"
+									aria-label="Add a name for unlimited powers"
+								/>
+								<button type="button" class="btn sm alt" id="cadd">Add</button>
+							</div>
+							<div class="bankline">
+								<button type="button" class="btn sm alt" id="cpwc">
+									Clear the chosen player's password
+								</button>
+							</div>
+						</div>
+						<div class="bankline">
+							<button class="btn" type="submit">OK</button>
+							<button class="btn alt" type="button" id="cclose">Close</button>
+						</div>
+					</form>
+				</div>
+			</div>
+			<div class="side" id="right"></div>
+		</main>
+
+		<section class="wrap bar">
+			<div class="box">
+				<h3>Day and night</h3>
+				<div id="clock"></div>
+				<p id="croak">Big Croak ready</p>
+			</div>
+			<div class="box">
+				<h3>Map</h3>
+				<canvas id="mini" width="240" height="160" aria-label="Territory map"></canvas>
+				<div class="legend">
+					<span style="--c: #f2bd1d">Our territory</span>
+					<span style="--c: #1d3324">Dots are frogs</span>
+				</div>
+			</div>
+			<div class="box">
+				<h3>Pond news</h3>
+				<ol id="log"></ol>
+			</div>
+		</section>
+
+		<section class="wrap help">
+			<h2>How to play</h2>
+			<div class="grid">
+				<div class="box">
+					<h3>Real time</h3>
+					<p>
+						Every frog moves the moment its player presses a key. About once a second the pond ticks:
+						moisture and food drop, plants grow, and predators move and strike.
+					</p>
+					<p>
+						Press a direction to <b>step</b> 1 tile. Press your hop key first to <b>hop</b> 2 tiles instead,
+						jumping over rocks and water (1 tile if the far one is blocked). Hop onto a predator to
+						<b>stomp</b> it.
+					</p>
+					<p>
+						<b>Players</b>: 1 to 4 frogs, each a player or a CPU. Frogs can roam as far apart as they like:
+						when they wander apart the screen <b>splits</b> so every frog gets its own view, and it joins
+						back up when they meet again. Pick <b>Always split</b> on the setup screen to keep it split.
+						Pip: WASD, Space hop, Q tongue, E croak. Poppy: arrows, Right Shift hop, Enter tongue, Backspace
+						croak. Fig: IJKL, P hop, U tongue, O croak. Sunny: TFGH, B hop, R tongue, Y croak.
+					</p>
+				</div>
+				<div class="box">
+					<h3>Territory</h3>
+					<p>
+						Every unclaimed tile a frog hops onto or over turns gold and becomes yours. The pond goes on
+						forever.
+					</p>
+					<p>
+						<b>Close a loop</b> of your tiles around some land and everything inside becomes yours at once,
+						rocks included. In Versus that even grabs a rival's tiles inside your loop.
+					</p>
+					<p>
+						You can only see your own territory. Everything beyond is mist, so hop out carefully: a lair or
+						a hungry snake could be right next door.
+					</p>
+					<p>
+						Your land grows <b>flies</b>, makes enemies <b>slow</b> (they move every other turn) and makes
+						licks there hit <b>twice as hard</b>.
+					</p>
+				</div>
+				<div class="box">
+					<h3>Predator lairs</h3>
+					<p>
+						Hidden in the mist, snake nests and pike holes own the land around them. Their land shows
+						through the mist with a <b>red dashed border</b>. You can hop in and claim it tile by tile, but
+						take <b>all</b> of a lair's land and its owner gets angry: it leaves home and hunts the frogs
+						anywhere nearby until you beat it.
+					</p>
+					<p>
+						Lick the owner (tongues reach 5 tiles) or <b>stomp</b> it by hopping onto it: a step does 1
+						damage, a hop 2, and poison dart frogs hit even harder. When its health runs out, and its
+						<b>whole territory becomes yours</b>. Lairs farther from home are tougher.
+					</p>
+				</div>
+				<div class="box">
+					<h3>Tongue</h3>
+					<p>Press tongue, then a direction. It reaches 5 tiles and grabs the first thing it touches.</p>
+					<p>
+						Eat flies, <b>yank another frog</b> next to you, or hit a predator for 1 damage and stun it for
+						2 turns.
+					</p>
+				</div>
+				<div class="box">
+					<h3>Combo moves</h3>
+					<p><b>Leapfrog</b>: step or hop into a frog that stays put to vault two tiles past it.</p>
+					<p>
+						<b>Team tongue</b>: two or more frogs lick the same predator within about a second for a bonus
+						hit.
+					</p>
+					<p>
+						<b>Big Croak</b>: two or more frogs croak within about a second and 2 tiles of each other (a
+						lone frog can do it solo) to deal 2 damage to every predator within 3 tiles and stun them.
+						Recharges in 8 turns. A croak on your own grabs the empty tiles right next to you (2 tiles out
+						for a Chorus frog).
+					</p>
+				</div>
+				<div class="box">
+					<h3>Moisture and food</h3>
+					<p>
+						Frogs need to stay damp. <b>Moisture</b> drains every turn on dry land (half as fast on mud and
+						reeds) and refills in water, on ice, or a little on lily pads. Look for ponds and puddles as you
+						explore.
+					</p>
+					<p>
+						At 0 moisture a frog <b>dries out</b> and cannot move. Another frog fills up in water, then
+						licks it to carry over up to 6 moisture. Any lick on a thirsty frog shares a little water too.
+					</p>
+					<p>
+						<b>Food</b> drops by 1 every 6 turns. Eating a fly adds 1 and restarts the count.
+						<b>Plants</b> grow naturally too: berry bushes on land (+2 food) and pond cress on water (+1
+						food and +3 moisture). They take 6 turns to ripen; hop on a ripe one or lick it to eat it.
+					</p>
+					<p>
+						In Co-op, a frog at 0 food is <b>starving</b> and can't move until another frog licks it to
+						share up to 3 food (or a fly lands on it). In Versus, a starving frog has 3 ticks to eat or it's
+						out.
+					</p>
+				</div>
+				<div class="box">
+					<h3>Rescue</h3>
+					<p>
+						Every frog has 3 hearts. A predator bite takes one heart, then the frog is safe for a moment,
+						and lost hearts grow back slowly. A frog that loses its last heart faints for 6 turns. Any other
+						frog can croak next to it or lick it to revive it. A fainted frog that is never rescued is gone
+						for good. The run ends when every remaining frog is down.
+					</p>
+				</div>
+				<div class="box">
+					<h3>Dangers</h3>
+					<p>
+						<b>Snakes</b> hunt on land and <b>pike</b> hunt swimmers, both near their lair. You can see them
+						coming once they cross onto your land, and a caught frog only faints, so a friend can still save
+						it.
+					</p>
+				</div>
+				<div class="box">
+					<h3>Seasons</h3>
+					<p>
+						Each season lasts 2 days. Summer brings mosquitoes and three times as many bugs, but dries water
+						into mud. Fall turns the pond orange, clears the trees on your land and sinks lily pads faster.
+						Winter freezes most of the pond: frogs slide up to 3 tiles on ice (and claim the ice they slide
+						over), but about half the lakes are spring-fed and stay open (look for the steam) for a drink.
+						Predators sleep, a good time to raid lairs. Nights are dark, pike roam farther, and fireflies
+						are worth extra.
+					</p>
+				</div>
+				<div class="box">
+					<h3>Versus mode</h3>
+					<p>
+						Real time, no predators. Every frog moves as fast as its player presses. Moisture, food, flies
+						and day and night tick for everyone about once a second.
+					</p>
+					<p>
+						Each frog claims tiles in its own color and can <b>steal</b> another frog's tiles by hopping on
+						them. Croak any time to grab the free tiles around you, and lick other frogs to yank them out of
+						your way.
+					</p>
+					<p>
+						Points: 2 per tile you hold, 10 per fly, 25 per firefly, 15 per berry bush, 8 per pond cress, 1
+						per tick alive, 50 per new day. The game ends when the timer runs out (2, 3 or 5 minutes) or
+						when a frog dries out or starves. In <b>Endless</b> there's no timer, but after 3 minutes a
+						drought sets in and keeps getting worse: ponds dry into mud and flies and plants get scarce. The
+						frog with the most points that's still hopping wins.
+					</p>
+				</div>
+				<div class="box">
+					<h3>Frog shop</h3>
+					<p>
+						Each player (by name tag) has their own <b>pond bank</b> and frog collection, saved between
+						games. Spend points in the Frog shop on new species for that player, then pick one for their
+						frog on the setup screen.
+					</p>
+					<p>
+						Leopard (hops 3), Tree (climbs trees and rocks), Horned (double snacks), Wood (dries slower),
+						Chorus (big croaks), Poison dart (strong licks), Glass (hard to spot), Flying (glides 4), Desert
+						rain (barely dries out), Cricket (hops 5), Golden mantella (poison, long tongue), Hairy (claws
+						do triple damage) and Goliath (hops 3, double damage and snacks).
+					</p>
+				</div>
+				<div class="box">
+					<h3>Rocks and trees</h3>
+					<p>
+						Grey rocks and trees show through the mist. Most frogs can't land on them. Tree frogs climb both
+						and flying frogs perch in trees.
+					</p>
+				</div>
+				<div class="box">
+					<h3>Score</h3>
+					<p>
+						2 per tile claimed, 10 per fly, 25 per firefly, 30 per point of health of each predator beaten,
+						100 per day survived.
+					</p>
+				</div>
+			</div>
+		</section>
+		<script type="module" src="/src/main.ts"></script>
+	</body>
+</html>

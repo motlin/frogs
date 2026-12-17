@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+<g id="foot">
+<path d="M0,3L-11,-8Q-6,-8.5 -4.5,-15Q0,-10 4.5,-15Q6,-8.5 11,-8Z"/>
+<path d="M0,2L-11,-8M0,2L-4.5,-15M0,2L4.5,-15M0,2L11,-8" fill="none"/>
+<path d="M-11,-8h.01M-4.5,-15h.01M4.5,-15h.01M11,-8h.01" fill="none" stroke-width="6.4"/>
+</g>
+</defs>
+<!-- full-bleed water; everything that matters sits inside the central 80% (radius 205 around 256,256) -->
+<rect width="512" height="512" fill="#5db4dc"/>
+<path d="M40,60q16,-13 32,0M420,50q16,-13 32,0M30,300q14,-11 28,0M440,470q16,-13 32,0M60,460q14,-11 28,0M450,250q13,-10 26,0M230,28q14,-11 28,0" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="5" stroke-linecap="round"/>
+<g transform="translate(256,262) rotate(50) scale(1.78)">
+<path d="M0,0L95.5,-29.6A100,100 0 1 1 73.2,-68.2Z" fill="#4f9e45" stroke="#1e501e" stroke-opacity=".5" stroke-width="4" stroke-linejoin="round"/>
+<path d="M0,0L-90,-20M0,0L-60,62M0,0L15,92M0,0L80,45M0,0L-40,-85M0,0L30,-90" stroke="#1e501e" stroke-opacity=".16" stroke-width="3" stroke-linecap="round" fill="none"/>
+</g>
+<ellipse cx="256" cy="350" rx="90" ry="23" opacity=".18"/>
+<g transform="translate(256,256) scale(2.95)" stroke-linecap="round" stroke-linejoin="round">
+<g fill="#c9f0a8" stroke="#25602a" stroke-width="2.4"><use href="#foot" transform="translate(32,28) rotate(105) scale(1.15)"/><use href="#foot" transform="translate(-32,28) rotate(-105) scale(1.15)"/><use href="#foot" transform="translate(25,-10) rotate(62) scale(.82)"/><use href="#foot" transform="translate(-25,-10) rotate(-62) scale(.82)"/></g>
+<g fill="#25602a"><ellipse cx="-26" cy="17" rx="10" ry="16"/><ellipse cx="26" cy="17" rx="10" ry="16"/><ellipse cx="-21" cy="-10" rx="6" ry="9"/><ellipse cx="21" cy="-10" rx="6" ry="9"/></g>
+<ellipse rx="27" ry="31" fill="#57c84d" stroke="#25602a" stroke-width="2.4"/><ellipse cy="7" rx="15" ry="16" fill="#c9f0a8"/>
+<g fill="#fff" stroke="#25602a" stroke-width="2.4"><circle cx="-13" cy="-21" r="9.5"/><circle cx="13" cy="-21" r="9.5"/></g>
+<g fill="#1b1b1b"><circle cx="-13" cy="-23.5" r="4.5"/><circle cx="13" cy="-23.5" r="4.5"/></g>
+<g fill="#fff"><circle cx="-11.3" cy="-25.2" r="1.5"/><circle cx="14.7" cy="-25.2" r="1.5"/></g>
+<g fill="#ff7896" opacity=".6"><ellipse cx="-17" cy="-6" rx="4" ry="3"/><ellipse cx="17" cy="-6" rx="4" ry="3"/></g>
+</g>
+</svg>

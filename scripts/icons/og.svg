@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<defs>
+<!-- webbed foot: heel at 0,0, toes pointing up. Web takes the inherited fill, toes and pads the inherited stroke. -->
+<g id="foot">
+<path d="M0,3L-11,-8Q-6,-8.5 -4.5,-15Q0,-10 4.5,-15Q6,-8.5 11,-8Z"/>
+<path d="M0,2L-11,-8M0,2L-4.5,-15M0,2L4.5,-15M0,2L11,-8" fill="none"/>
+<path d="M-11,-8h.01M-4.5,-15h.01M4.5,-15h.01M11,-8h.01" fill="none" stroke-width="6.4"/>
+</g>
+<!-- lily pad, radius 100, notch at upper right -->
+<g id="pad">
+<path d="M0,0L95.5,-29.6A100,100 0 1 1 73.2,-68.2Z" fill="#4f9e45" stroke="#1e501e" stroke-opacity=".5" stroke-width="4" stroke-linejoin="round"/>
+<path d="M0,0L-90,-20M0,0L-60,62M0,0L15,92M0,0L80,45M0,0L-40,-85M0,0L30,-90" stroke="#1e501e" stroke-opacity=".16" stroke-width="3" stroke-linecap="round" fill="none"/>
+<path d="M-70,-40A82,82 0 0 1 -20,-78" stroke="#fff" stroke-opacity=".22" stroke-width="7" stroke-linecap="round" fill="none"/>
+</g>
+<g id="tuft" stroke="#6aa947" stroke-width="5" stroke-linecap="round" fill="none"><path d="M-7,0L-12,-14M0,0L0,-19M7,0L12,-14"/></g>
+<g id="fly"><ellipse cx="-9" cy="-7" rx="11" ry="6" fill="#fff" opacity=".85" transform="rotate(-25 -9 -7)"/><ellipse cx="9" cy="-7" rx="11" ry="6" fill="#fff" opacity=".85" transform="rotate(25 9 -7)"/><ellipse rx="8" ry="9.5" fill="#262626"/></g>
+<radialGradient id="glow"><stop offset="0" stop-color="#fff078" stop-opacity=".95"/><stop offset="1" stop-color="#fff078" stop-opacity="0"/></radialGradient>
+</defs>
+
+<!-- water -->
+<rect width="1200" height="630" fill="#5db4dc"/>
+<g fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="5" stroke-linecap="round">
+<path d="M640,90q22,-18 44,0M820,150q20,-16 40,0M700,330q22,-18 44,0M610,420q18,-15 36,0M560,560q22,-18 44,0M760,590q20,-16 40,0M1090,300q20,-16 40,0M1080,600q18,-15 36,0M540,320q16,-13 32,0M930,90q18,-15 36,0M690,500q16,-13 32,0M1120,430q16,-13 32,0M470,90q18,-15 36,0"/>
+</g>
+
+<!-- grass bank -->
+<path d="M0,345C150,322 330,345 440,410C540,468 590,550 600,630L0,630Z" fill="#8fcb68"/>
+<path d="M0,345C150,322 330,345 440,410C540,468 590,550 600,630" fill="none" stroke="#6aa947" stroke-width="6" stroke-linecap="round"/>
+<path d="M0,358C150,336 322,358 430,420C528,476 576,552 587,630" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="5"/>
+
+<!-- claimed land: gold tinted tiles -->
+<path d="M70,414a14,14 0 0 1 14,-14h212a14,14 0 0 1 14,14v106h106a14,14 0 0 1 14,14v96H70Z" fill="#f2bd1d" fill-opacity=".5" stroke="#f2bd1d" stroke-width="6" stroke-linejoin="round"/>
+<path d="M190,403V630M73,520H310M310,520V630" stroke="#fff" stroke-opacity=".3" stroke-width="3" fill="none"/>
+
+<use href="#tuft" x="36" y="400"/><use href="#tuft" x="40" y="560"/><use href="#tuft" x="130" y="470"/><use href="#tuft" x="355" y="420"/><use href="#tuft" x="390" y="590"/><use href="#tuft" x="480" y="500"/><use href="#tuft" x="530" y="600"/><use href="#tuft" x="250" y="380"/><use href="#tuft" x="120" y="600"/>
+
+<!-- cress flower on the bank -->
+<g transform="translate(455,560)"><g fill="#7fcf5a" stroke="#3f8a34" stroke-width="2.5"><ellipse cx="22" rx="18" ry="11"/><ellipse cx="22" rx="18" ry="11" transform="rotate(72)"/><ellipse cx="22" rx="18" ry="11" transform="rotate(144)"/><ellipse cx="22" rx="18" ry="11" transform="rotate(216)"/><ellipse cx="22" rx="18" ry="11" transform="rotate(288)"/></g><circle r="12" fill="#ffb3d1" stroke="#d9578a" stroke-width="2.5"/><circle r="5" fill="#ffe066"/></g>
+
+<!-- lily pads -->
+<use href="#pad" transform="translate(915,398) rotate(50) scale(1.62)"/>
+<use href="#pad" transform="translate(1048,142) rotate(140) scale(.74)"/>
+<use href="#pad" transform="translate(668,566) rotate(-60) scale(.46)"/>
+<use href="#pad" transform="translate(1122,560) rotate(80) scale(.5)"/>
+<g transform="translate(1122,560)"><g fill="#ffd0e2" stroke="#d9578a" stroke-width="2"><ellipse cy="-11" rx="8" ry="13"/><ellipse cy="-11" rx="8" ry="13" transform="rotate(72)"/><ellipse cy="-11" rx="8" ry="13" transform="rotate(144)"/><ellipse cy="-11" rx="8" ry="13" transform="rotate(216)"/><ellipse cy="-11" rx="8" ry="13" transform="rotate(288)"/></g><circle r="7" fill="#ffe066"/></g>
+
+<!-- orange frog on its land, tongue out at a fly -->
+<ellipse cx="250" cy="532" rx="58" ry="15" opacity=".18"/>
+<path d="M250,490L462,357" stroke="#e2557a" stroke-width="17" stroke-linecap="round"/>
+<circle cx="462" cy="357" r="16" fill="#f07a98"/>
+<use href="#fly" transform="translate(470,348) rotate(20) scale(1.5)"/>
+<g transform="translate(250,490) rotate(58) scale(1.9)" stroke-linecap="round" stroke-linejoin="round">
+<g fill="#ffd9a8" stroke="#8a3f12" stroke-width="2.6"><use href="#foot" transform="translate(32,28) rotate(105) scale(1.15)"/><use href="#foot" transform="translate(-32,28) rotate(-105) scale(1.15)"/><use href="#foot" transform="translate(25,-10) rotate(62) scale(.82)"/><use href="#foot" transform="translate(-25,-10) rotate(-62) scale(.82)"/></g>
+<g fill="#8a3f12"><ellipse cx="-26" cy="17" rx="10" ry="16"/><ellipse cx="26" cy="17" rx="10" ry="16"/><ellipse cx="-21" cy="-10" rx="6" ry="9"/><ellipse cx="21" cy="-10" rx="6" ry="9"/></g>
+<ellipse rx="27" ry="31" fill="#f28a36" stroke="#8a3f12" stroke-width="2.6"/><ellipse cy="7" rx="15" ry="16" fill="#ffd9a8"/>
+<g fill="#fff" stroke="#8a3f12" stroke-width="2.6"><circle cx="-13" cy="-21" r="9.5"/><circle cx="13" cy="-21" r="9.5"/></g>
+<g fill="#1b1b1b"><circle cx="-13" cy="-23.5" r="4.5"/><circle cx="13" cy="-23.5" r="4.5"/></g>
+<g fill="#fff"><circle cx="-11.3" cy="-25.2" r="1.5"/><circle cx="14.7" cy="-25.2" r="1.5"/></g>
+<g fill="#ff7896" opacity=".6"><ellipse cx="-17" cy="-6" rx="4" ry="3"/><ellipse cx="17" cy="-6" rx="4" ry="3"/></g>
+</g>
+
+<!-- purple frog on a far pad -->
+<ellipse cx="1048" cy="178" rx="34" ry="9" opacity=".18"/>
+<g transform="translate(1048,142) rotate(-150) scale(1.2)" stroke-linecap="round" stroke-linejoin="round">
+<g fill="#ecd5f8" stroke="#55246f" stroke-width="2.6"><use href="#foot" transform="translate(32,28) rotate(105) scale(1.15)"/><use href="#foot" transform="translate(-32,28) rotate(-105) scale(1.15)"/><use href="#foot" transform="translate(25,-10) rotate(62) scale(.82)"/><use href="#foot" transform="translate(-25,-10) rotate(-62) scale(.82)"/></g>
+<g fill="#55246f"><ellipse cx="-26" cy="17" rx="10" ry="16"/><ellipse cx="26" cy="17" rx="10" ry="16"/><ellipse cx="-21" cy="-10" rx="6" ry="9"/><ellipse cx="21" cy="-10" rx="6" ry="9"/></g>
+<ellipse rx="27" ry="31" fill="#b06ad9" stroke="#55246f" stroke-width="2.6"/><ellipse cy="7" rx="15" ry="16" fill="#ecd5f8"/>
+<g fill="#fff" stroke="#55246f" stroke-width="2.6"><circle cx="-13" cy="-21" r="9.5"/><circle cx="13" cy="-21" r="9.5"/></g>
+<g fill="#1b1b1b"><circle cx="-13" cy="-23.5" r="4.5"/><circle cx="13" cy="-23.5" r="4.5"/></g>
+<g fill="#fff"><circle cx="-11.3" cy="-25.2" r="1.5"/><circle cx="14.7" cy="-25.2" r="1.5"/></g>
+<g fill="#ff7896" opacity=".6"><ellipse cx="-17" cy="-6" rx="4" ry="3"/><ellipse cx="17" cy="-6" rx="4" ry="3"/></g>
+</g>
+
+<!-- hero green frog -->
+<ellipse cx="915" cy="482" rx="92" ry="24" opacity=".18"/>
+<g transform="translate(915,392) scale(3.05)" stroke-linecap="round" stroke-linejoin="round">
+<g fill="#c9f0a8" stroke="#25602a" stroke-width="2.4"><use href="#foot" transform="translate(32,28) rotate(105) scale(1.15)"/><use href="#foot" transform="translate(-32,28) rotate(-105) scale(1.15)"/><use href="#foot" transform="translate(25,-10) rotate(62) scale(.82)"/><use href="#foot" transform="translate(-25,-10) rotate(-62) scale(.82)"/></g>
+<g fill="#25602a"><ellipse cx="-26" cy="17" rx="10" ry="16"/><ellipse cx="26" cy="17" rx="10" ry="16"/><ellipse cx="-21" cy="-10" rx="6" ry="9"/><ellipse cx="21" cy="-10" rx="6" ry="9"/></g>
+<ellipse rx="27" ry="31" fill="#57c84d" stroke="#25602a" stroke-width="2.4"/><ellipse cy="7" rx="15" ry="16" fill="#c9f0a8"/>
+<g fill="#fff" stroke="#25602a" stroke-width="2.4"><circle cx="-13" cy="-21" r="9.5"/><circle cx="13" cy="-21" r="9.5"/></g>
+<g fill="#1b1b1b"><circle cx="-13" cy="-23.5" r="4.5"/><circle cx="13" cy="-23.5" r="4.5"/></g>
+<g fill="#fff"><circle cx="-11.3" cy="-25.2" r="1.5"/><circle cx="14.7" cy="-25.2" r="1.5"/></g>
+<g fill="#ff7896" opacity=".6"><ellipse cx="-17" cy="-6" rx="4" ry="3"/><ellipse cx="17" cy="-6" rx="4" ry="3"/></g>
+</g>
+
+<!-- flies -->
+<use href="#fly" transform="translate(735,205) rotate(-15) scale(1.25)"/>
+<circle cx="640" cy="455" r="46" fill="url(#glow)"/>
+<g transform="translate(640,455) scale(1.2)"><ellipse cx="-9" cy="-7" rx="11" ry="6" fill="#fff" opacity=".85" transform="rotate(-25 -9 -7)"/><ellipse cx="9" cy="-7" rx="11" ry="6" fill="#fff" opacity=".85" transform="rotate(25 9 -7)"/><ellipse rx="8" ry="9.5" fill="#ffe14d"/></g>
+
+<!-- mist over the unexplored edges -->
+<g fill="#b9c7b4">
+<path d="M0,0H1200V630H1150V60H0Z"/>
+<circle cx="30" cy="62" r="42"/><circle cx="110" cy="52" r="34"/><circle cx="190" cy="56" r="30"/><circle cx="270" cy="48" r="34"/><circle cx="350" cy="54" r="28"/><circle cx="430" cy="46" r="34"/><circle cx="520" cy="52" r="30"/><circle cx="600" cy="44" r="34"/><circle cx="690" cy="50" r="30"/><circle cx="770" cy="42" r="34"/><circle cx="860" cy="46" r="30"/><circle cx="940" cy="38" r="32"/><circle cx="1020" cy="36" r="28"/><circle cx="1100" cy="40" r="34"/>
+<circle cx="1160" cy="80" r="46"/><circle cx="1158" cy="170" r="34"/><circle cx="1164" cy="250" r="38"/><circle cx="1156" cy="335" r="32"/><circle cx="1166" cy="415" r="40"/><circle cx="1160" cy="500" r="32"/><circle cx="1170" cy="585" r="44"/>
+</g>
+<g fill="#fff" opacity=".34">
+<ellipse cx="60" cy="40" rx="62" ry="34"/><ellipse cx="230" cy="28" rx="70" ry="32"/><ellipse cx="420" cy="34" rx="58" ry="30"/><ellipse cx="610" cy="22" rx="72" ry="30"/><ellipse cx="800" cy="30" rx="60" ry="28"/><ellipse cx="980" cy="20" rx="66" ry="28"/><ellipse cx="1140" cy="50" rx="60" ry="40"/><ellipse cx="1172" cy="200" rx="36" ry="52"/><ellipse cx="1168" cy="370" rx="38" ry="60"/><ellipse cx="1176" cy="540" rx="36" ry="56"/><ellipse cx="330" cy="58" rx="40" ry="20"/><ellipse cx="700" cy="56" rx="44" ry="18"/>
+</g>
+
+<!-- title -->
+<g font-family="Fredoka, sans-serif" font-weight="700" fill="#1d3324" stroke="#f7fbea" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke">
+<text x="64" y="246" font-size="190" stroke-width="22" letter-spacing="2">Frogs</text>
+<text x="72" y="306" font-size="31" stroke-width="9">Hop, lick and croak your way across the pond</text>
+</g>
+</svg>
