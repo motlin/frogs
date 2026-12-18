@@ -6,8 +6,8 @@ import {join, resolve} from "node:path";
 process.title = "frogs-harness";
 
 // Serves dist/ through `wrangler dev` on miniflare, the way Cloudflare serves it, including public/_headers.
-// Nothing touches the account. The online Worker keeps its rooms and profiles in a new empty folder each run, so
-// tests never see profiles left by an earlier run or by `just worker`.
+// Nothing touches the account. The online Worker keeps its rooms in a new empty folder each run, so tests never
+// see state left by an earlier run or by `just worker`.
 const root = resolve(import.meta.dirname, "../../..");
 const wrangler = join(root, "node_modules/.bin/wrangler");
 const port = process.env["FROGS_PORT"] ?? "4831";

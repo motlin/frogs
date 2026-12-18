@@ -1,5 +1,5 @@
 import {expect, it} from "vite-plus/test";
-import {claudeShim, db as profilesDb, room as roomOf} from "../../src/online/claude-shim.ts";
+import {claudeShim, room as roomOf} from "../../src/online/claude-shim.ts";
 
 class FakeSocket
 {
@@ -100,92 +100,17 @@ it("plays in a room over a WebSocket to the Worker", async () =>
 	]);
 });
 
-it("offers the room and db capabilities, and nothing else", async () =>
+it("offers only the room capability: profiles stay on each computer until the server checks who is saving", async () =>
 {
 	const shim = claudeShim(
 		{
 			origin: "https://frogs.motlin.com",
 			WebSocket: FakeSocket,
-			fetch: async () => Promise.resolve(new Response()),
 		},
 	);
 	expect(await Promise.all(["room", "db", "user"].map(async (n) => Object.keys((await shim.use(n)) ?? {})))).toEqual([
 		["join"],
-		["doc", "collection"],
 		[],
-	]);
-});
-
-it("saves and lists profiles through the Worker", async () =>
-{
-	const calls: [string, string | undefined, string | undefined][] = [];
-	const fetch = async (url: string, init?: RequestInit) =>
-	{
-		calls.push([url, init?.method, init?.body as string | undefined]);
-		return Promise.resolve(
-			Response.json([
-				{
-					k: "Ann",
-					bank: 3,
-					owned: ["common"],
-					t: 1,
-				},
-			]),
-		);
-	};
-	const db = profilesDb(
-		{
-			fetch,
-		},
-	);
-	await db.doc("profiles/p416e6e").set(
-		{
-			k: "Ann",
-			bank: 3,
-			owned: ["common"],
-			t: 1,
-		},
-	);
-	const snapshot = await new Promise<
-	{
-		docs:
-		{
-			data: () => unknown;
-		}[];
-		metadata:
-		{
-			fromCache: boolean;
-		};
-	}>((resolve) =>
-	{
-		db.collection("profiles").onSnapshot(resolve, () => {});
-	});
-	expect([calls, snapshot.docs.map((d) => d.data()), snapshot.metadata]).toEqual([
-		[
-			[
-				"/api/profiles/p416e6e",
-				"PUT",
-				JSON.stringify(
-					{
-						k: "Ann",
-						bank: 3,
-						owned: ["common"],
-						t: 1,
-					},
-				),
-			],
-			["/api/profiles", undefined, undefined],
-		],
-		[
-			{
-				k: "Ann",
-				bank: 3,
-				owned: ["common"],
-				t: 1,
-			},
-		],
-		{
-			fromCache: false,
-		},
+		[],
 	]);
 });

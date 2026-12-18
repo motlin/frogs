@@ -1,6 +1,7 @@
 // Levi's artifact plays online through claude.ai's `window.claude.use("room")` and `use("db")`. Off claude.ai those
-// don't exist, so this gives the game the same two capabilities backed by our Worker (src/worker/), and legacy.js stays
-// as Levi wrote it.
+// don't exist, so this gives the game rooms backed by our Worker (src/worker/), and legacy.js stays as Levi wrote it.
+// There is no `db` yet, so profiles stay on each computer: the artifact's shared profiles let anyone overwrite anyone's,
+// and saving them needs real sign-in first.
 
 type Handler = (message: {data: unknown; sameTab: boolean}) => void;
 
@@ -15,22 +16,7 @@ interface Deps
 {
 	origin: string;
 	WebSocket: new (url: string) => SocketLike;
-	fetch: (url: string, init?: RequestInit) => Promise<Response>;
 }
-
-interface Snapshot
-{
-	docs:
-	{
-		data: () => unknown;
-	}[];
-	metadata:
-	{
-		fromCache: boolean;
-	};
-}
-
-const POLL_MS = 15_000;
 
 /** A room message, {t: type, d: data}, or undefined if the text isn't one. */
 function parse(text: unknown):
@@ -57,7 +43,7 @@ function parse(text: unknown):
 	}
 }
 
-export function room({origin, WebSocket}: Pick<Deps, "origin" | "WebSocket">)
+export function room({origin, WebSocket}: Deps)
 {
 	return {
 		join: async (name: string) =>
@@ -115,65 +101,7 @@ export function room({origin, WebSocket}: Pick<Deps, "origin" | "WebSocket">)
 	};
 }
 
-export function db({fetch}: Pick<Deps, "fetch">)
-{
-	return {
-		doc: (path: string) => (
-		{
-			set: async (body: unknown) =>
-			{
-				const response = await fetch(
-					`/api/${path}`,
-					{
-						method: "PUT",
-						body: JSON.stringify(body),
-					},
-				);
-				if (!response.ok) throw new Error(`Saving ${path} failed with ${response.status}`);
-			},
-		}),
-		collection: (name: string) => (
-		{
-			onSnapshot(next: (snapshot: Snapshot) => void, error: (e: unknown) => void)
-			{
-				const load = async () =>
-				{
-					try
-					{
-						const response = await fetch(`/api/${name}`);
-						if (!response.ok) throw new Error(`Loading ${name} failed with ${response.status}`);
-						const rows: unknown = await response.json();
-						if (!Array.isArray(rows)) throw new Error(`Loading ${name} gave no list`);
-						next(
-							{
-								docs: rows.map((row: unknown) => (
-								{
-									data: () => row,
-								})),
-								metadata:
-								{
-									fromCache: false,
-								},
-							},
-						);
-					}
-					catch (e)
-					{
-						error(e);
-					}
-				};
-				void load();
-				const timer = setInterval(() => void load(), POLL_MS);
-				return () =>
-				{
-					clearInterval(timer);
-				};
-			},
-		}),
-	};
-}
-
-/** The `window.claude` the game expects, with `use("room")` and `use("db")` backed by the Worker. */
+/** The `window.claude` the game expects, with `use("room")` backed by the Worker. */
 export function claudeShim(deps: Deps)
 {
 	return {
@@ -182,7 +110,6 @@ export function claudeShim(deps: Deps)
 		use: async (name: string) =>
 		{
 			if (name === "room") return room(deps);
-			if (name === "db") return db(deps);
 			return null;
 		},
 	};
@@ -199,7 +126,6 @@ export function installClaudeShim(): void
 				{
 					origin: location.origin,
 					WebSocket,
-					fetch: async (url, init) => fetch(url, init),
 				},
 			),
 		},

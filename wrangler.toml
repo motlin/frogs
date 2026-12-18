@@ -18,10 +18,11 @@ run_worker_first = ["/api/*"]
 name = "ROOMS"
 class_name = "Room"
 
-[[durable_objects.bindings]]
-name = "PROFILES"
-class_name = "Profiles"
-
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Room", "Profiles"]
+
+# Profiles were shared without sign-in, so anyone could overwrite anyone's; deleting the class deletes them all.
+[[migrations]]
+tag = "v2"
+deleted_classes = ["Profiles"]
