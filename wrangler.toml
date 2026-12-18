@@ -1,12 +1,27 @@
-# The built game as static assets on a Worker, with no Worker script.
+# The built game as static assets, with a Worker for online play under /api/ (src/worker/index.ts).
 #
-#   just worker   builds and serves dist/ on miniflare
+#   just worker   builds and serves dist/ and the Worker on miniflare
 #   just deploy   deploys to frogs.motlin.com
 #
 # The custom domain is a flag on `wrangler deploy` (see the deploy recipe and .github/workflows/deploy.yml)
 # rather than a route here, the same way whos-that does it.
 name = "frogs"
+main = "src/worker/index.ts"
 compatibility_date = "2026-11-01"
 
 [assets]
 directory = "dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[durable_objects.bindings]]
+name = "PROFILES"
+class_name = "Profiles"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room", "Profiles"]
