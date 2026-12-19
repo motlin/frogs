@@ -1,6 +1,11 @@
-// The game as it came from the artifact, changed only by the formatter and by checking cheat codes against hashes, so
-// the port starts from behavior that works. Later commits move its parts into typed modules under src/game/ and shrink
-// this file.
+// The game as it came from the artifact, so the port starts from behavior that works. It differs from Levi's artifact
+// only where marked "Site:" and in the formatting:
+//   - cheat codes are checked against hashes (./cheats.ts), so the codes aren't in the public repo;
+//   - sign-in replaces the artifact's shared cloud profiles (../online/account.ts): the signed-in player's bank and
+//     frogs follow their account, they need no local password, and the setup screen shows the sign-in box.
+// Later commits move its parts into typed modules under src/game/ and shrink this file.
+import {startAccount} from "../online/account.ts";
+import {mountAccountUI} from "../online/account-ui.ts";
 import {ALL_FROGS_HASH, GOD_FROG_HASH, isCheat} from "./cheats.ts";
 
 export function initFrogs()
@@ -569,6 +574,8 @@ export function initFrogs()
 		return p;
 	}
 	let PWU = {};
+	// Site: the signed-in account (../online/account.ts), started once the profiles are loaded.
+	let ACCT = null;
 	try
 	{
 		localStorage.removeItem("frogs-unlock");
@@ -588,18 +595,14 @@ export function initFrogs()
 	}
 	const unlocked = (n) =>
 	{
+		if (ACCT && ACCT.owns(pkey(n))) return true;
 		const p = prof(n);
 		return !!(p.pw && PWU[pkey(n)] === p.pw.h);
 	};
 	let pwRes = null,
 		pwName = "";
-	async function cloudWait()
-	{
-		for (let i = 0; i < 40 && DB && !cloudReady; i++) await new Promise((r) => setTimeout(r, 100));
-	}
 	async function askPw(n)
 	{
-		await cloudWait();
 		return new Promise((res) =>
 		{
 			if (pwRes) pwRes(false);
@@ -609,7 +612,7 @@ export function initFrogs()
 			$("#pwt").textContent = has ? `${n}'s password` : `Make a password for ${n}`;
 			$("#pwd").textContent = has
 				? `Type ${n}'s password to play, shop or reset as ${n}. `
-				: `${n} doesn't have a password yet. Pick one so nobody else can use ${n}'s points and frogs. You'll need it on every computer.`;
+				: `${n} doesn't have a password yet. Pick one so nobody else on this computer can use ${n}'s points and frogs. Sign in to keep them on every computer.`;
 			$("#pw1").value = "";
 			$("#pw2").value = "";
 			$("#pw2").hidden = has;
@@ -3663,8 +3666,9 @@ export function initFrogs()
 			)} <button class="btn sm alt" id="shopbtn">Frog shop</button> <button class="btn sm alt" id="resetbtn">Reset progress</button></p><div class="seg mode" role="group" aria-label="Game mode"><button data-m="coop" aria-pressed="${mode == "coop"}">Co-op</button><button data-m="vs" aria-pressed="${mode == "vs"}">Versus</button></div>
     <div class="seg mode tsel" role="group" aria-label="Versus time limit" ${mode == "vs" ? "" : "hidden"}>${[2, 3, 5, 0].map((t) => `<button data-t="${t}" aria-pressed="${vsMin == t}">${t ? t + " min" : "Endless"}</button>`).join("")}</div>
     <p class="lbl" id="mdesc">${MDESC[mode]}</p>
-    <div class="seg mode" role="group" aria-label="Screen"><button data-sv="0" aria-pressed="${!splitPref}">Auto split</button><button data-sv="1" aria-pressed="${splitPref}">Always split</button></div>${slotsHTML()}<div class="online" id="online">${onlineHTML()}</div>${goHTML()}<div id="chatdock"></div>`;
+    <div class="seg mode" role="group" aria-label="Screen"><button data-sv="0" aria-pressed="${!splitPref}">Auto split</button><button data-sv="1" aria-pressed="${splitPref}">Always split</button></div>${slotsHTML()}<div class="acct" id="acct"></div><div class="online" id="online">${onlineHTML()}</div>${goHTML()}<div id="chatdock"></div>`;
 		$("#ov").hidden = false;
+		if (ACCT) mountAccountUI($("#acct"), ACCT, () => names[myHi()]);
 		if ($("#go")) $("#go").onclick = start;
 		$("#shopbtn").onclick = shop;
 		$("#resetbtn").onclick = resetView;
@@ -4139,135 +4143,53 @@ export function initFrogs()
 		reqT: 0,
 		go: null,
 	};
-	let DB = null,
-		ROOM = null,
-		cloudReady = false;
-	const sent = {},
-		wq = {};
+	let ROOM = null;
 	const useCap = (n) =>
 		window.claude && typeof claude.use == "function" ? claude.use(n).catch(() => null) : Promise.resolve(null);
-	const ckey = (k) =>
-		"p" +
-		[...new TextEncoder().encode(k)]
-			.map((b) => b.toString(16).padStart(2, "0"))
-			.join("")
-			.slice(0, 120);
-	function cloudWrite(k, p)
-	{
-		if (!DB) return;
-		const body =
-		{
-			k,
-			bank: p.bank,
-			owned: p.owned.slice(),
-			t: p.t || Date.now(),
-		};
-		if (p.pw)
-			body.pw =
-			{
-				s: p.pw.s,
-				h: p.pw.h,
-			};
-		wq[k] = (wq[k] || Promise.resolve()).then(() => DB.doc("profiles/" + ckey(k)).set(body)).catch(() => {});
-	}
+	// Site: the artifact shared every profile with everyone through claude.ai's database. Here only the signed-in
+	// player's bank and frogs sync, with their own account.
 	function cloudPush()
 	{
-		if (!DB || !cloudReady) return;
-		const now = Date.now();
-		for (const k in profiles)
-		{
-			if (!k) continue;
-			const p = profiles[k],
-				j = JSON.stringify([p.bank, p.owned, p.pw || null]);
-			if (sent[k] === undefined && !p.bank && p.owned.length < 2 && !p.pw) continue;
-			if (sent[k] !== j)
-			{
-				sent[k] = j;
-				p.t = now;
-				cloudWrite(k, p);
-			}
-		}
-		for (const k in sent)
-			if (!profiles[k])
-			{
-				sent[k] = JSON.stringify([0, ["common"], null]);
-				cloudWrite(
-					k,
-					{
-						bank: 0,
-						owned: ["common"],
-						t: now,
-					},
-				);
-			}
+		const n = ACCT && ACCT.name();
+		if (n) ACCT.push(prof(n));
 	}
-	function cloudIn(qs)
+	function saveLocal()
 	{
-		let ch = false;
-		for (const d of qs.docs || [])
-		{
-			const c = d.data && d.data();
-			if (!c || typeof c.k != "string" || !c.k) continue;
-			const k = c.k.slice(0, 40);
-			const bank = Math.max(0, Math.floor(+c.bank || 0)),
-				owned = Array.isArray(c.owned) ? c.owned.filter((x) => typeof x == "string" && SPECIES[x]) : [];
-			if (!owned.includes("common")) owned.unshift("common");
-			const pw =
-				c.pw && typeof c.pw.s == "string" && typeof c.pw.h == "string"
-					?
-						{
-							s: c.pw.s.slice(0, 40),
-							h: c.pw.h.slice(0, 80),
-						}
-					: null;
-			const l = profiles[k],
-				t = +c.t || 0;
-			if (!l || t > (l.t || 0))
-			{
-				profiles[k] =
-				{
-					bank,
-					owned,
-					t,
-				};
-				if (pw) profiles[k].pw = pw;
-				sent[k] = JSON.stringify([bank, owned, pw]);
-				ch = true;
-			}
-			else if (t == (l.t || 0)) sent[k] = JSON.stringify([l.bank, l.owned, l.pw || null]);
-		}
-		if (!(qs.metadata && qs.metadata.fromCache))
-		{
-			cloudReady = true;
-			cloudPush();
-		}
-		if (ch)
-		{
-			try
-			{
-				localStorage.setItem("frogs-profiles", JSON.stringify(profiles));
-			}
-			catch (e)
-			{
-			}
-			document.querySelectorAll(".bk[data-i]").forEach((b) =>
-			{
-				b.textContent = prof(names[+b.dataset.i]).bank.toLocaleString();
-			});
-		}
-	}
-	setTimeout(async () =>
-	{
-		DB = await useCap("db");
-		if (!DB) return;
 		try
 		{
-			DB.collection("profiles").onSnapshot(cloudIn, () => {});
+			localStorage.setItem("frogs-profiles", JSON.stringify(profiles));
+			localStorage.setItem("frogs-names", JSON.stringify(names));
 		}
 		catch (e)
 		{
 		}
-	}, 0);
+	}
+	const redrawSetup = () =>
+	{
+		if (!$("#ov").hidden && $("#acct")) menu(...lastMenu);
+	};
+	ACCT = startAccount(
+		{
+			onAccount(a)
+			{
+				if (a && pkey(names[myHi()]) != pkey(a.name))
+				{
+					names[myHi()] = a.name.slice(0, 12);
+					saveLocal();
+				}
+				redrawSetup();
+			},
+			onProgress(p)
+			{
+				const P = prof(ACCT.name());
+				P.bank = p.bank;
+				P.owned = p.owned.filter((k) => SPECIES[k]);
+				saveLocal();
+				redrawSetup();
+			},
+			localProgress: (n) => profiles[pkey(n)],
+		},
+	);
 
 	const myHi = () =>
 		Math.max(
@@ -4296,7 +4218,7 @@ export function initFrogs()
 	{
 		const me = names[myHi()];
 		if (!NET.role)
-			return `<p class="lbl">Play online · you play as <b>${esc(me)}</b>, and your frogs and points follow your name to any computer. Type a room code to host or join with it, or host with the box empty for a random code.</p>
+			return `<p class="lbl">Play online · you play as <b>${esc(me)}</b>. Type a room code to host or join with it, or host with the box empty for a random code.</p>
     <div class="bankline"><button class="btn sm alt" id="nhost">Host a game</button><input id="ncode" class="nm2" maxlength="10" placeholder="CODE" aria-label="Room code" spellcheck="false" autocomplete="off"><button class="btn sm alt" id="njoin">Join</button></div><p class="lbl" id="nmsg">${esc(NET.msg)}</p>`;
 		if (NET.role == "host")
 		{

@@ -1,7 +1,6 @@
 // Levi's artifact plays online through claude.ai's `window.claude.use("room")` and `use("db")`. Off claude.ai those
-// don't exist, so this gives the game rooms backed by our Worker (src/worker/), and legacy.js stays as Levi wrote it.
-// There is no `db` yet, so profiles stay on each computer: the artifact's shared profiles let anyone overwrite anyone's,
-// and saving them needs real sign-in first.
+// don't exist, so this gives the game rooms backed by our Worker (src/worker/). There is no `db`: the artifact's shared
+// profiles let anyone overwrite anyone's, so legacy.js syncs only the signed-in player instead (./account.ts).
 
 type Handler = (message: {data: unknown; sameTab: boolean}) => void;
 

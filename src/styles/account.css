@@ -1,0 +1,32 @@
+/* The sign-in box on the setup screen (src/online/account-ui.ts), styled to sit with the online box below it. */
+.acct
+{
+	border-top: 2px dashed var(--soft);
+	margin-top: 10px;
+	padding-top: 6px;
+}
+.acct-form
+{
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+}
+.acct-form .nm2
+{
+	width: min(18em, 100%);
+}
+.acct-link
+{
+	font: inherit;
+	background: none;
+	border: none;
+	color: var(--ink);
+	text-decoration: underline;
+	cursor: pointer;
+	padding: 0;
+}
+.acct-note:empty
+{
+	display: none;
+}
