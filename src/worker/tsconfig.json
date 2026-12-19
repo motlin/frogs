@@ -1,0 +1,12 @@
+{
+	// The Worker runs on Cloudflare's runtime, so it type-checks against the types `wrangler types` generated from
+	// wrangler.toml instead of the browser and Node types the rest of the project uses.
+	"extends": "../../tsconfig.json",
+	"compilerOptions":
+	{
+		"lib": ["ES2023"],
+		"types": []
+	},
+	"include": ["./**/*.ts"],
+	"exclude": []
+}

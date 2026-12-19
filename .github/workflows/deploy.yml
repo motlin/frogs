@@ -43,7 +43,7 @@ jobs:
       name: production
       url: https://frogs.motlin.com
     steps:
-      # wrangler.toml comes from the repo; dist/ is what the build job just made.
+      # wrangler.toml and the migrations come from the repo; dist/ is what the build job just made.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -58,6 +58,12 @@ jobs:
         with:
           name: dist
           path: dist
+      # Migrations run first so new code never serves a request before the tables it reads exist.
+      - name: Apply the D1 migrations
+        run: node_modules/.bin/wrangler d1 migrations apply frogs --remote
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       # The custom domain is a flag rather than a route in wrangler.toml, as in whos-that's deploy.
       - name: Deploy the Worker
         run: node_modules/.bin/wrangler deploy --domain frogs.motlin.com

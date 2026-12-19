@@ -16,17 +16,25 @@
 		"fmt:ci": "oxfmt-next-line --check",
 		"fallow": "fallow fix --yes --no-create-config",
 		"fallow:ci": "fallow dead-code",
-		"typecheck": "tsc --noEmit",
+		"typecheck": "tsc --noEmit && tsc --noEmit -p src/worker",
 		"test": "node node_modules/vitest/dist/cli.js",
 		"test:ui": "node node_modules/vitest/dist/cli.js --ui",
 		"test:browser": "vp build && playwright test",
 		"deploy": "wrangler deploy --domain frogs.motlin.com",
 		"prepare": "VITE_GIT_HOOKS=0 vp config"
 	},
+	"dependencies":
+	{
+		"@better-auth/drizzle-adapter": "1.7.0",
+		"better-auth": "1.7.1",
+		"drizzle-orm": "^0.45.4"
+	},
 	"devDependencies":
 	{
+		"@better-auth/memory-adapter": "1.7.0",
 		"@playwright/test": "1.65.2",
 		"@types/node": "^26.6.12",
+		"drizzle-kit": "^0.31.11",
 		"fallow": "^3.56.0",
 		"markdownlint-cli2": "^0.24.2",
 		"typescript": "^7.0.2",

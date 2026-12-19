@@ -16,9 +16,14 @@ install:
 dev *args: install
     vp dev {{ args }}
 
-# Build and serve dist/ on miniflare, the way Cloudflare serves it
-worker *args: build
-    wrangler dev {{ args }}
+# Build and serve dist/ and the Worker on miniflare; sign-in emails show at /api/e2e/inbox?to=<email>
+worker port="8787" *args: build
+    wrangler d1 migrations apply frogs --local
+    wrangler dev --port {{ port }} --var E2E:1 --var BETTER_AUTH_URL:http://localhost:{{ port }} --var BETTER_AUTH_SECRET:local-only-secret-not-used-anywhere-else {{ args }}
+
+# Generate a D1 migration in migrations/ from src/worker/db/schema.ts
+db-migration name: install
+    drizzle-kit generate --name {{ name }}
 
 # Run linter
 lint: install

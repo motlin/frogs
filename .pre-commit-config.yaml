@@ -9,10 +9,11 @@ repos:
         exclude: "tsconfig.*\\.json"
       - id: check-toml
       - id: check-xml
+      # Drizzle Kit writes migrations/ and Wrangler writes worker-configuration.d.ts; their output stays as generated.
       - id: end-of-file-fixer
-        exclude: "pnpm-lock\\.yaml|^\\.idea/"
+        exclude: "pnpm-lock\\.yaml|^\\.idea/|^migrations/|worker-configuration\\.d\\.ts$"
       - id: trailing-whitespace
-        exclude: "pnpm-lock\\.yaml|^\\.idea/"
+        exclude: "pnpm-lock\\.yaml|^\\.idea/|^migrations/|worker-configuration\\.d\\.ts$"
       - id: check-added-large-files
         args: ["--maxkb=1000"]
       - id: check-case-conflict
@@ -55,6 +56,7 @@ repos:
         name: oxfmt-next-line
         entry: oxfmt-next-line --no-error-on-unmatched-pattern
         language: system
+        exclude: "^migrations/|worker-configuration\\.d\\.ts$"
         # Show "Finished in Xms on N files" so every run proves formatting happened.
         verbose: true
       - id: markdownlint-cli2

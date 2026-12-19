@@ -10,6 +10,7 @@
 	"bracketSpacing": false,
 	"trailingComma": "all",
 	"arrowParens": "always",
+	"ignorePatterns": ["migrations/**", "src/worker/worker-configuration.d.ts"],
 	"overrides": [
 		{
 			"files": [".yamllint.yaml", "**/*.yaml", "**/*.yml"],

@@ -1,22 +1,47 @@
-# The built game as static assets, with a Worker for online play under /api/ (src/worker/index.ts).
+# The built game as static assets, with a Worker under /api/ (src/worker/index.ts) for online rooms, sign-in and each
+# signed-in player's saved progress.
 #
 #   just worker   builds and serves dist/ and the Worker on miniflare
 #   just deploy   deploys to frogs.motlin.com
 #
 # The custom domain is a flag on `wrangler deploy` (see the deploy recipe and .github/workflows/deploy.yml)
 # rather than a route here, the same way whos-that does it.
+#
+# Secrets, set once with `wrangler secret put`: BETTER_AUTH_SECRET and TURNSTILE_SECRET_KEY.
 name = "frogs"
 main = "src/worker/index.ts"
 compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+BETTER_AUTH_URL = "https://frogs.motlin.com"
+# Cloudflare's always-pass test site key until the real one is set at go-live (.llm/go-live.sh).
+TURNSTILE_SITE_KEY = "1x00000000000000000000AA"
+EMAIL_FROM = "frogs@motlin.com"
 
 [assets]
 directory = "dist"
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
 
+[[d1_databases]]
+binding = "DB"
+database_name = "frogs"
+# Filled in at go-live from `wrangler d1 create frogs` (.llm/go-live.sh).
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[[send_email]]
+name = "EMAIL"
+allowed_sender_addresses = ["frogs@motlin.com"]
+
 [[durable_objects.bindings]]
 name = "ROOMS"
 class_name = "Room"
+
+[[durable_objects.bindings]]
+name = "PLAYERS"
+class_name = "Player"
 
 [[migrations]]
 tag = "v1"
@@ -26,3 +51,8 @@ new_sqlite_classes = ["Room", "Profiles"]
 [[migrations]]
 tag = "v2"
 deleted_classes = ["Profiles"]
+
+# One Durable Object per signed-in account, holding that player's bank and frogs.
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["Player"]
