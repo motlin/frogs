@@ -16,7 +16,7 @@ compatibility_flags = ["nodejs_compat"]
 [vars]
 BETTER_AUTH_URL = "https://frogs.motlin.com"
 # Cloudflare's always-pass test site key until the real one is set at go-live (.llm/go-live.sh).
-TURNSTILE_SITE_KEY = "1x00000000000000000000AA"
+TURNSTILE_SITE_KEY = "0x4AAAAAAG4GcEhAeSswycB9"
 EMAIL_FROM = "frogs@motlin.com"
 
 [assets]
@@ -28,7 +28,7 @@ run_worker_first = ["/api/*"]
 binding = "DB"
 database_name = "frogs"
 # Filled in at go-live from `wrangler d1 create frogs` (.llm/go-live.sh).
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "c629eeb4-d18d-447b-8c85-c578aecce372"
 migrations_dir = "migrations"
 
 [[send_email]]
