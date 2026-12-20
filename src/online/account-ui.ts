@@ -149,6 +149,8 @@ async function submit(account: AccountHandle, form: HTMLFormElement): Promise<[V
 	const kind = form.dataset["form"];
 	if (kind === "email")
 	{
+		// The form can be sent before showCaptcha hears back from /api/config; without a site key there's nothing to wait for.
+		if (!captcha && !(await loadSiteKey())) captcha = "none";
 		if (!captcha) return ["email", "Wait for the robot check to finish, then try again."];
 		const result = await account.requestLink(value(form, "name"), value(form, "email"), captcha);
 		return [result.ok ? "sent" : "email", result.message];

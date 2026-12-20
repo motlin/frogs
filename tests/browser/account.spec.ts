@@ -13,6 +13,16 @@ async function open(page: Page, profiles: unknown): Promise<void>
 		localStorage.setItem("frogs-epoch", "2");
 	}, profiles);
 	await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, async (route) => route.abort());
+	// A slow answer from /api/config, as on a busy CI runner, so the form is sent before the box knows whether a robot
+	// check is needed.
+	await page.route("**/api/config", async (route) =>
+	{
+		await new Promise((resolve) =>
+		{
+			setTimeout(resolve, 1500);
+		});
+		await route.continue();
+	});
 	await page.goto("/");
 }
 
