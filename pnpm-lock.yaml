@@ -190,8 +190,8 @@ importers:
         version: 0.45.4(@cloudflare/workers-types@5.20261208.1)(kysely@0.29.9)
     devDependencies:
       '@better-auth/memory-adapter':
-        specifier: 1.7.0
-        version: 1.7.0(@better-auth/core@1.7.30(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.6))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)
+        specifier: 1.7.30
+        version: 1.7.30(@better-auth/core@1.7.30(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.6))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)
       '@playwright/test':
         specifier: 1.66.0
         version: 1.66.0
@@ -280,12 +280,6 @@ packages:
     peerDependenciesMeta:
       kysely:
         optional: true
-
-  '@better-auth/memory-adapter@1.7.0':
-    resolution: {integrity: sha512-87D5BW931Uh+ap8al7nPZZjLHK3Qje3KuvOJ4cJ9yLkb7n6+CLHJAbwJ8yDTe4RY52smCaMm+uEq3vCtlOmLUw==}
-    peerDependencies:
-      '@better-auth/core': ^1.7.0
-      '@better-auth/utils': 0.4.2
 
   '@better-auth/memory-adapter@1.7.30':
     resolution: {integrity: sha512-0I1KKw0nISSo0W8lwMPdZf8dv13vQ1AKlwpwoB+1L6UOBG5YjXjD1blePFNB9KGYDQ+FqS1Xt9xHIG5QtrbcUg==}
@@ -2968,7 +2962,7 @@ snapshots:
     optionalDependencies:
       kysely: 0.29.9
 
-  '@better-auth/memory-adapter@1.7.0(@better-auth/core@1.7.30(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.6))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)':
+  '@better-auth/memory-adapter@1.7.30(@better-auth/core@1.7.30(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.6))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.4.2)':
     dependencies:
       '@better-auth/core': 1.7.30(@better-auth/utils@0.4.2)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.6))(jose@6.3.1)(kysely@0.29.9)(nanostores@1.5.5)
       '@better-auth/utils': 0.4.2
