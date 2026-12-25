@@ -32,7 +32,7 @@
 	"devDependencies":
 	{
 		"@better-auth/memory-adapter": "1.7.30",
-		"@playwright/test": "1.66.0",
+		"@playwright/test": "1.66.1",
 		"@types/node": "^26.6.12",
 		"drizzle-kit": "^0.31.11",
 		"fallow": "^3.58.0",
